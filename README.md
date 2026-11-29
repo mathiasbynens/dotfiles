@@ -64,7 +64,20 @@ automatically. Use the wrapper to review or apply them explicitly:
 ./macos-setup.sh --dry-run
 ./macos-setup.sh --do-nothing
 ./macos-setup.sh --apply
+./macos-setup.sh --apply --phase finder --phase spotlight
 ```
+
+Every mode starts with a read-only pre-flight report (macOS version, firewall
+state, sudo, Full Disk Access). `--apply` refuses to start on blockers, asks
+you to type `apply` (or pass `--yes`), and exports every preference domain a
+phase touches to `~/.macos-backups/<timestamp>/` with a generated `restore.sh`.
+A failing command is reported without aborting the rest of its phase, and the
+run stops before the next phase unless `--keep-going` is given.
+
+The terminal running `--apply` needs Full Disk Access (System Settings →
+Privacy & Security → Full Disk Access) for the `ui`, `safari` and
+`applications` phases, because modern macOS sandboxes Safari, Mail and
+accessibility preferences.
 
 The wrapper applies the source script in phases and validates each phase before
 continuing:
@@ -389,3 +402,9 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for detailed guidelines and POSIX-compa
 ## License
 
 MIT © Adam Buxton
+
+## Acknowledgements
+
+Originally forked from [mathiasbynens/dotfiles](https://github.com/mathiasbynens/dotfiles).
+`.macos` started from his [`~/.macos`](https://mths.be/macos) and has since been
+audited and adapted for current macOS releases.

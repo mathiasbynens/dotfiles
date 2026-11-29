@@ -2,9 +2,11 @@
 
 # ~/.macos — https://mths.be/macos
 
-# Close any open System Preferences panes, to prevent them from overriding
-# settings we’re about to change
-osascript -e 'tell application "System Preferences" to quit'
+# Close System Settings (System Preferences before macOS 13), to prevent open
+# panes from overriding settings we’re about to change. killall is used because
+# telling the retired "System Preferences" app to quit makes osascript show a
+# "Where is System Preferences?" dialog on modern macOS.
+killall "System Settings" "System Preferences" &> /dev/null || true
 
 # Ask for the administrator password upfront
 sudo -v
@@ -146,11 +148,11 @@ defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
 defaults write NSGlobalDomain KeyRepeat -int 1
 defaults write NSGlobalDomain InitialKeyRepeat -int 10
 
-# Set language and text formats
-# Note: if you’re in the US, replace `EUR` with `USD`, `Centimeters` with
-# `Inches`, `en_GB` with `en_US`, and `true` with `false`.
-defaults write NSGlobalDomain AppleLanguages -array "en" "nl"
-defaults write NSGlobalDomain AppleLocale -string "en_GB@currency=EUR"
+# Set language and text formats: UK English, pounds sterling, metric units
+# Note: if you’re in the US, replace `en-GB`/`en_GB` with `en-US`/`en_US`,
+# `Centimeters` with `Inches`, and `true` with `false`.
+defaults write NSGlobalDomain AppleLanguages -array "en-GB"
+defaults write NSGlobalDomain AppleLocale -string "en_GB"
 defaults write NSGlobalDomain AppleMeasurementUnits -string "Centimeters"
 defaults write NSGlobalDomain AppleMetricUnits -bool true
 
@@ -167,14 +169,24 @@ sudo systemsetup -settimezone "Europe/London" > /dev/null
 # Energy saving                                                               #
 ###############################################################################
 
+# Only change pmset settings this Mac exposes. Apple silicon laptops do not
+# offer lidwake, autorestart, or standbydelay, and pmset rejects them there.
+pmset_supports() { pmset -g custom | awk '{ print $1 }' | grep -qx "$1"; }
+
 # Enable lid wakeup
-sudo pmset -a lidwake 1
+if pmset_supports lidwake; then
+	sudo pmset -a lidwake 1
+fi
 
 # Restart automatically on power loss
-sudo pmset -a autorestart 1
+if pmset_supports autorestart; then
+	sudo pmset -a autorestart 1
+fi
 
-# Restart automatically if the computer freezes
-sudo systemsetup -setrestartfreeze on
+# Restart automatically if the computer freezes (not supported on every Mac)
+if sudo systemsetup -getrestartfreeze 2> /dev/null | grep -Eq ': (On|Off)$'; then
+	sudo systemsetup -setrestartfreeze on
+fi
 
 # Sleep the display after 15 minutes
 sudo pmset -a displaysleep 15
@@ -186,7 +198,9 @@ sudo pmset -c sleep 0
 sudo pmset -b sleep 5
 
 # Set standby delay to 24 hours (default is 1 hour)
-sudo pmset -a standbydelay 86400
+if pmset_supports standbydelay; then
+	sudo pmset -a standbydelay 86400
+fi
 
 ###############################################################################
 # Screen                                                                      #
@@ -216,8 +230,10 @@ sudo defaults write /Library/Preferences/com.apple.windowserver DisplayResolutio
 # Security                                                                    #
 ###############################################################################
 
-# Enable the firewall
-sudo defaults write /Library/Preferences/com.apple.alf globalstate -int 1
+# Enable the application firewall. macOS 15 and later ignore the legacy
+# /Library/Preferences/com.apple.alf plist, so writing it reports success while
+# the firewall stays off. socketfilterfw is the supported interface.
+sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on > /dev/null
 
 ###############################################################################
 # Finder                                                                      #
@@ -392,7 +408,10 @@ defaults write com.apple.dock show-recents -bool false
 #defaults write com.apple.dock showLaunchpadGestureEnabled -int 0
 
 # Reset Launchpad, but keep the desktop wallpaper intact
-find "${HOME}/Library/Application Support/Dock" -name "*-*.db" -maxdepth 1 -delete
+# (Launchpad's database is absent on macOS 26 and later, where Apps replaced it)
+if [[ -d "${HOME}/Library/Application Support/Dock" ]]; then
+	find "${HOME}/Library/Application Support/Dock" -maxdepth 1 -name "*-*.db" -delete
+fi
 
 # Add iOS & Watch Simulator to Launchpad when Xcode is installed
 if [[ -d "/Applications/Xcode.app" ]]; then
@@ -542,7 +561,8 @@ defaults write com.apple.mail SpellCheckingBehavior -string "NoSpellCheckingEnab
 # Disable Spotlight indexing for any volume that gets mounted and has not yet
 # been indexed before.
 # Use `sudo mdutil -i off "/Volumes/foo"` to stop indexing any volume.
-sudo defaults write /.Spotlight-V100/VolumeConfiguration Exclusions -array "/Volumes"
+# The old `/.Spotlight-V100/VolumeConfiguration` exclusion write no longer
+# works: the system volume is sealed and the data volume's index is protected.
 # Change indexing order and disable some search results
 # Yosemite-specific search results (remove them if you are using macOS 10.9 or older):
 # 	MENU_DEFINITION
@@ -585,6 +605,8 @@ sudo mdutil -i on / > /dev/null
 defaults write com.apple.terminal StringEncodings -array 4
 
 # Use a modified version of the Solarized Dark theme by default in Terminal.app
+# (requires the theme file and Automation permission to control Terminal)
+if [[ -f "${HOME}/init/Solarized Dark xterm-256color.terminal" ]]; then
 osascript <<EOD
 
 tell application "Terminal"
@@ -630,6 +652,7 @@ tell application "Terminal"
 end tell
 
 EOD
+fi
 
 # Enable “focus follows mouse” for Terminal.app and all X11 apps
 # i.e. hover over a window and start typing in it without clicking first
@@ -862,6 +885,11 @@ for app in "Activity Monitor" \
 	"SystemUIServer" \
 	"Terminal" \
 	"Transmission"; do
+	# Don’t kill the terminal this script is running in
+	if [[ "${app}" == "Terminal" && "${TERM_PROGRAM:-}" == "Apple_Terminal" ]]; then
+		echo "Skipping Terminal restart (running inside Terminal.app); restart it manually."
+		continue
+	fi
 	killall "${app}" &> /dev/null || true
 done
 echo "Done. Note that some of these changes require a logout/restart to take effect."
