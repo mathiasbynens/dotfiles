@@ -402,3 +402,9 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for detailed guidelines and POSIX-compa
 ## License
 
 MIT © Adam Buxton
+
+## Acknowledgements
+
+Originally forked from [mathiasbynens/dotfiles](https://github.com/mathiasbynens/dotfiles).
+`.macos` started from his [`~/.macos`](https://mths.be/macos) and has since been
+audited and adapted for current macOS releases.
