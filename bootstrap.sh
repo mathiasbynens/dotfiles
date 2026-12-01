@@ -264,8 +264,20 @@ fi
 echo "📂 Step 2: Deploying dotfiles..."
 function doIt() {
 	echo "   Running rsync deployment..."
+	# Don't overwrite files that setup.sh has already symlinked back to this
+	# repo. rsync replaces a symlink with a plain copy, which silently
+	# disconnected ~/.zshrc etc. from the repo on every re-run of bootstrap.
+	# Keep this list in sync with files_to_link in setup.sh.
+	local keep_links=()
+	local f
+	for f in .bash_profile .bashrc .zshrc .aliases .exports .path .gitconfig .skillshub; do
+	  if [ -L "$HOME/$f" ]; then
+	    keep_links+=(--exclude "/$f")
+	  fi
+	done
 	if [ "$DRY_RUN" = true ]; then
 	  echo "   [DRY RUN] Would deploy files via rsync (excluding .git, .DS_Store, *.md, etc.)"
+	  [ ${#keep_links[@]} -gt 0 ] && echo "   [DRY RUN] Would keep existing symlinks: ${keep_links[*]}"
 	  echo "   [DRY RUN] Would source ~/.zshrc to reload environment"
 	else
 	  rsync --exclude ".git/" \
@@ -289,6 +301,7 @@ function doIt() {
 			--exclude "agents" \
 		  --exclude "*.md" \
 		  --exclude "*_profile" \
+		  ${keep_links[@]+"${keep_links[@]}"} \
 		  -avh --no-perms . ~;
 	  # Reload shell environment to activate new dotfiles and profiles
 	  source ~/.zshrc;

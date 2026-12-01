@@ -319,7 +319,10 @@ create_symlink() {
     # It exists and it's not a symlink
     backup_file "$src" "$target"
     if [ "$DRY_RUN" = false ]; then
-      rm "$target"
+      # -r: some targets are directories (e.g. .skillshub). A plain rm failed
+      # on them and, under set -e, aborted setup.sh before the profile,
+      # function and validation steps. backup_file has already copied it.
+      rm -r "$target"
       ln -s "$src" "$target"
     fi
     log_info "Created symlink: $target → $src"
@@ -384,6 +387,8 @@ main() {
 
   # Step 3: Create symlinks for main dotfiles
   log_info "Creating symlinks for dotfiles..."
+  # Keep in sync with keep_links in bootstrap.sh, which stops its rsync from
+  # replacing these symlinks with copies.
   files_to_link=(
     ".bash_profile"
     ".bashrc"
