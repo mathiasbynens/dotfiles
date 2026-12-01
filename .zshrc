@@ -175,6 +175,14 @@ unset func_file;
 # Load secrets file (environment variables, credentials)
 [ -r "$HOME/.bash_secrets" ] && [ -f "$HOME/.bash_secrets" ] && source "$HOME/.bash_secrets";
 
+# Per-host opt-outs: profiles listed here are not loaded on that machine.
+# Match on the short hostname (zsh $HOST / bash $HOSTNAME); space-separated names.
+case "${HOST:-$HOSTNAME}" in
+  abuxton-Home-Macbook-Pro*) _skip_profiles=" bob " ;;  # primary Mac: no IBM Bob
+  *) _skip_profiles=" " ;;
+esac
+_skip_profile() { local n="${1##*/.}"; n="${n%_profile}"; [[ "$_skip_profiles" == *" $n "* ]]; }
+
 # Load context-specific profile files (in explicit order)
 # These files configure language managers, cloud CLIs, and development tools
 # Profile sourcing order:
@@ -191,9 +199,11 @@ unset profile
 
 # Load additional optional profiles (these are supplementary, failures won't break setup)
 for optional_profile in ~/.{openai,claude,instruqt,bob,vscode,atlasssian,hashicorp,rancher,vagrant,github}_profile; do
+  _skip_profile "$optional_profile" && continue
   [ -r "$optional_profile" ] && [ -f "$optional_profile" ] && source "$optional_profile";
 done
-unset optional_profile
+unset optional_profile _skip_profiles
+unset -f _skip_profile
 
 test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
 
