@@ -11,7 +11,9 @@ fi
 # https://pypi.org/project/argcomplete/
 # pip install argcomplete
 # activate-global-python-argcomplete
-eval "$(register-python-argcomplete pipx)"
+# Homebrew's pipx already ships zsh completion (_pipx); only register when
+# argcomplete is installed (pipx install argcomplete / brew install python-argcomplete).
+command -v register-python-argcomplete >/dev/null 2>&1 && eval "$(register-python-argcomplete pipx)"
 
 # Load pyenv into the shell by adding
 # the following to ~/.zshrc:

@@ -19,28 +19,18 @@ export PATH=$PATH:$GOROOT/bin
 #export GOPATH='/usr/local/bin/go
 #export PATH=${GOPATH//://bin:}/bin:$PATH
 
-# https://github.com/golang/lint
-if ! [ -x "$(command -v golint)" ]; then
-    go install golang.org/x/lint/golint@latest
-fi
-# https://github.com/mattn/gom
-if ! [ -x "$(command -v gom)" ]; then
-    go install github.com/mattn/gom@latest
-fi
-# https://github.com/brianshumate/hashii
-# if ! [ -x "$(command -v hashii)" ]; then
-# 	go install github.com/brianshumate/hashii@latest
-# fi
-# https://github.com/ericchiang/pup
-# if ! [ -x "$(command -v pup)" ]; then
-# 	go get -u github.com/ericchiang/pup
-# fi
+# Install Go CLI tools once, if their binaries are missing from $GOBIN.
+# Check the file itself, not `command -v`: oh-my-zsh's golang plugin defines
+# aliases (e.g. gom='go mod') that made `command -v` report an alias, so the
+# old check failed and re-ran `go install` on every shell start.
+_go_tool() {
+  [ -x "$GOBIN/${1##*/}" ] || { echo "Installing ${1##*/} (go install $1@latest)..."; go install "$1@latest"; }
+}
+_go_tool golang.org/x/lint/golint   # https://github.com/golang/lint
+_go_tool github.com/mattn/gom       # https://github.com/mattn/gom (note: plugin alias gom='go mod' shadows it; run "$GOBIN/gom")
+_go_tool github.com/nao1215/gup     # https://github.com/nao1215/gup
+_go_tool github.com/gulyasm/jsonui  # https://github.com/gulyasm/jsonui
+unset -f _go_tool
+# https://github.com/brianshumate/hashii and https://github.com/ericchiang/pup
+# are disabled; add them with _go_tool above to re-enable.
 alias go_gup="${GOBIN}/gup"
-if ! [ -x "$(command -v gup)" ]; then
-    go install github.com/nao1215/gup@latest
-fi
-# go get -u github.com/gulyasm/jsonui
-#alias jsonui="${GOBIN}/jsonui"
-if ! [ -x "$(command -v jsonui)" ]; then
-    go install github.com/gulyasm/jsonui@latest
-fi
