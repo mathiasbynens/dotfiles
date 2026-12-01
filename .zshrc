@@ -126,7 +126,7 @@ plugins=(
     z
   claude
   codex
-  gemini
+  #gemini  # no oh-my-zsh plugin exists yet; re-enable when one is added under custom/plugins
 )
 export ZSH_PLUGINS=$plugins
 fpath=(~/.zsh.d/ $fpath)
@@ -178,12 +178,13 @@ unset func_file;
 # Load context-specific profile files (in explicit order)
 # These files configure language managers, cloud CLIs, and development tools
 # Profile sourcing order:
-#   1. Language managers first (python, ruby, go, rust) - need to be available before tools
+#   0. Homebrew first, so language-manager shims (pyenv, rbenv) prepended later win over brew binaries
+#   1. Language managers (python, ruby, go, rust) - need to be available before tools
 #   2. Cloud platform CLIs (aws, azure, gcloud)
 #   3. DevOps/container tools (docker, kubernetes, rancher, vagrant)
-#   4. Package managers (brew, node/npm)
+#   4. Package managers (node/npm)
 #   5. Development platforms (openai, claude, instruqt, vscode)
-for profile in ~/.{python,ruby,go,rust,node,perl,aws,azure,gcloud,docker,kubernetes,brew,vault,terraform}_profile; do
+for profile in ~/.{brew,python,ruby,go,rust,node,perl,aws,azure,gcloud,docker,kubernetes,vault,terraform}_profile; do
   [ -r "$profile" ] && [ -f "$profile" ] && source "$profile";
 done
 unset profile

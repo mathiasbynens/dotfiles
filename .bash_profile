@@ -24,7 +24,7 @@ unset func_file;
 # Load context-specific profile files (bash-compatible only)
 # Note: Some profiles are zsh-specific (.uv_profile, etc.) and are skipped
 # Shell-compatible profiles (these work in both bash and zsh):
-for profile in ~/.{ruby,go,rust,aws,azure,gcloud,docker,kubernetes,brew,vault,terraform,bob,openai,claude,instruqt,vscode,atlasssian,hashicorp,rancher,vagrant,github}_profile; do
+for profile in ~/.{brew,ruby,go,rust,aws,azure,gcloud,docker,kubernetes,vault,terraform,bob,openai,claude,instruqt,vscode,atlasssian,hashicorp,rancher,vagrant,github}_profile; do
   [ -r "$profile" ] && [ -f "$profile" ] && source "$profile" 2>/dev/null;
 done
 unset profile
