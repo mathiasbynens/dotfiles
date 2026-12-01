@@ -21,13 +21,23 @@ unset func_file;
 # Load secrets file (environment variables, credentials)
 [ -r "$HOME/.bash_secrets" ] && [ -f "$HOME/.bash_secrets" ] && source "$HOME/.bash_secrets";
 
+# Per-host opt-outs: profiles listed here are not loaded on that machine.
+# Match on the short hostname (zsh $HOST / bash $HOSTNAME); space-separated names.
+case "${HOST:-$HOSTNAME}" in
+  abuxton-Home-Macbook-Pro*) _skip_profiles=" bob " ;;  # primary Mac: no IBM Bob
+  *) _skip_profiles=" " ;;
+esac
+_skip_profile() { local n="${1##*/.}"; n="${n%_profile}"; [[ "$_skip_profiles" == *" $n "* ]]; }
+
 # Load context-specific profile files (bash-compatible only)
 # Note: Some profiles are zsh-specific (.uv_profile, etc.) and are skipped
 # Shell-compatible profiles (these work in both bash and zsh):
 for profile in ~/.{brew,ruby,go,rust,aws,azure,gcloud,docker,kubernetes,vault,terraform,bob,openai,claude,instruqt,vscode,atlasssian,hashicorp,rancher,vagrant,github}_profile; do
+  _skip_profile "$profile" && continue
   [ -r "$profile" ] && [ -f "$profile" ] && source "$profile" 2>/dev/null;
 done
-unset profile
+unset profile _skip_profiles
+unset -f _skip_profile
 
 # Source python profile if available and bash-compatible
 [ -r "$HOME/.python_profile" ] && [ -f "$HOME/.python_profile" ] && \
