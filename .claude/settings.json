@@ -113,6 +113,9 @@
       "Bash(az keyvault create*)",
       "Bash(az keyvault delete*)",
       "Bash(az keyvault purge*)"
+    ],
+    "additionalDirectories": [
+      "/workspace/users/albandrieu30/nabla-ops"
     ]
   },
   "hooks": {
@@ -376,6 +379,7 @@
     }
   },
   "theme": "dark",
+  "switchModelsOnFlag": true,
   "agentPushNotifEnabled": true,
   "autoMode": {
     "soft_deny": [

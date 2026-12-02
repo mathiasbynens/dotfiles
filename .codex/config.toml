@@ -59,6 +59,9 @@ enabled = true
 [plugins."superpowers@superpowers-marketplace"]
 enabled = true
 
+[plugins."plan@openai-bundled"]
+enabled = true
+
 [hooks.state."vercel-plugin@plugins-cli:hooks/hooks.json:session_start:0:0"]
 trusted_hash = "sha256:146eedfa10f48cfcb6d2cfb2c8fc36e8d8bb8751d2167ba205fa0b967c8a7f6e"
 
@@ -187,11 +190,7 @@ args = [
 [mcp_servers.node_repl]
 args = []
 command = "/usr/lib/chatgpt/resources/cua_node/bin/node_repl"
-env_vars = [
-    "BROWSER_USE_ACCESS_EXECUTOR_ID",
-    "BROWSER_USE_ACCESS_PIPE_PATH",
-    "BROWSER_USE_ACCESS_VERIFYING_IDENTITY",
-]
+env_vars = ["BROWSER_USE_ACCESS_EXECUTOR_ID", "BROWSER_USE_ACCESS_PIPE_PATH", "BROWSER_USE_ACCESS_VERIFYING_IDENTITY", "CODEX_APP_RUNTIME_CLI_PATH"]
 startup_timeout_sec = 120
 
 [mcp_servers.node_repl.env]
@@ -205,9 +204,10 @@ BROWSER_USE_TINYSKY_ENABLED = "1"
 NODE_REPL_INSTRUCTIONS_USE_CASE_BROWSER = ""
 NODE_REPL_INSTRUCTIONS_USE_CASE_CHROME = ""
 BROWSER_USE_CODEX_APP_BUILD_FLAVOR = "prod"
-BROWSER_USE_CODEX_APP_VERSION = "26.1027.30824"
-NODE_REPL_TRUSTED_SERVICES = '{"browser":"/home/albandrieu/.codex/plugins/cache/openai-bundled/browser/26.1027.30824/scripts/browser-service.mjs"}'
+BROWSER_USE_CODEX_APP_VERSION = "26.1120.50957"
+NODE_REPL_TRUSTED_SERVICES = '{"browser":"/home/albandrieu/.codex/plugins/cache/openai-bundled/browser/26.1120.50957/scripts/browser-service.mjs"}'
 CODEX_CLI_PATH = "/usr/lib/chatgpt/resources/codex"
+NODE_REPL_LAZY_TRUSTED_WORKER = "0"
 
 [mcp_servers.GitKraken]
 command = "/home/albandrieu/.config/Cursor/User/globalStorage/eamodio.gitlens/gk"
@@ -287,8 +287,8 @@ memories = true
 external-agent-import-sync-enabled = true
 conversationDetailMode = "STEPS_COMMANDS"
 ambient-suggestions-enabled = true
-followUpQueueMode = "queue"
 keepRemoteControlAwakeWhilePluggedIn = true
+migratedFollowUpQueueToSteer = true
 
 [tui]
 screen_reader_detection_done = true
