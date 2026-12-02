@@ -29,7 +29,7 @@ alias mi='mise install'
 alias mc='mise current'
 # Claude Code inside the current project's mise env, so .mcp.json ${VAR} headers
 # (MCP_OPS_KEY, DIAGNOSTICS_ACCESS_KEY from .env.local) reach the MCP clients.
-alias claudem='mise exec -- claude'
+alias claudem='mise exec -- claude --permission-mode bypassPermissions'
 
 # Homelab SSH masters: one PIN + touch each. ~/.config/ssh/common.conf names the socket
 # ~/.ssh/cm-%r@%h:%p, so scripts and BatchMode calls reuse it; never pass -S here.

@@ -21,6 +21,7 @@ Communiquer en **français**, avec le niveau d'expertise DevSecOps/sécurité d'
 - Travailler sur une branche de fonctionnalité, tester avant publication, conserver la PR Draft tant que les contrôles requis manquent ; ne jamais fusionner sans autorisation.
 - Ne jamais contourner hooks, quality gates, SAST/SCA/DAST ou scan secrets. Ne pas afficher `.env`, `env`/`printenv`, tokens, PIN ou clés ; vérifier uniquement la présence sans afficher la valeur. Pas de commande destructive/secret enchaînée dans un heredoc opaque.
 - Distinguer `CODED`, `TESTED`, `DEPLOYED`, `ACCEPTED`, `NOT_RUN` ; signifier les preuves absentes et le SHA visé.
+- **Fichiers de travail sur la workstation Linux** : `/tmp` (scratchpad, clones temporaires) est un tmpfs effacé au reboot. Ce qui doit survivre — journaux de gate et de tests, corps de PR, messages de commit, scripts de push lancés dans le terminal du propriétaire, diagnostics en lecture seule — va dans `~/w/<dépôt>-ops/`, hors git (`~/w/nabla-ops/` pour les dépôts Nabla). Jamais de plan OpenTofu sauvegardé ni de secret en clair : supprimer le plan après l'apply. Un script qui modifie l'infra ou des secrets est commité dans son dépôt avant d'être exécuté.
 
 Le skill spécialisé [Talos](../.agents/skills/talos-os-expert/SKILL.md) et les guides tiers doivent être ouverts **à la demande**, jamais préchargés.
 
