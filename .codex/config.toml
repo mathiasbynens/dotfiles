@@ -204,8 +204,8 @@ BROWSER_USE_TINYSKY_ENABLED = "1"
 NODE_REPL_INSTRUCTIONS_USE_CASE_BROWSER = ""
 NODE_REPL_INSTRUCTIONS_USE_CASE_CHROME = ""
 BROWSER_USE_CODEX_APP_BUILD_FLAVOR = "prod"
-BROWSER_USE_CODEX_APP_VERSION = "26.1120.50957"
-NODE_REPL_TRUSTED_SERVICES = '{"browser":"/home/albandrieu/.codex/plugins/cache/openai-bundled/browser/26.1120.50957/scripts/browser-service.mjs"}'
+BROWSER_USE_CODEX_APP_VERSION = "26.1123.92249"
+NODE_REPL_TRUSTED_SERVICES = '{"browser":"/home/albandrieu/.codex/plugins/cache/openai-bundled/browser/26.1123.92249/scripts/browser-service.mjs"}'
 CODEX_CLI_PATH = "/usr/lib/chatgpt/resources/codex"
 NODE_REPL_LAZY_TRUSTED_WORKER = "0"
 
