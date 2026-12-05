@@ -34,6 +34,13 @@ def validate(root: Path = ROOT) -> list[str]:
                          "lot cohérent testé", "NOT_RUN"):
             if required not in source:
                 errors.append(f"{key}: missing PR coordination rule")
+        normalized = " ".join(source.split())
+        for marker in ('pass-triage start --root "$(git rev-parse --show-toplevel)"',
+                       "pass-triage check", "pass-triage report", "appel d'outil effectif",
+                       "clone personnel isolé", "jamais dans le HOME actif",
+                       "nabla-openclaw", "ne pas installer automatiquement"):
+            if marker not in normalized:
+                errors.append(f"{key}: missing common pass contract")
     skill = paths["talos"].read_text(encoding="utf-8")
     if "references/talos-guide.md" not in skill:
         errors.append("talos: missing progressive disclosure link")

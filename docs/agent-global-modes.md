@@ -41,3 +41,22 @@ local du dépôt. Exceptions : sécurité/disponibilité en production et migrat
 structurante terminée nécessitant la synchronisation des dépendants. Une
 approbation de coupure du homelab ne vaut ni autorisation de perdre des données
 ni de contourner les secrets. L'automatisation n'effectue pas le merge.
+
+## Moteur commun : un seul exécutable personnel
+
+Le code et les profils de `pass-triage` sont maintenus dans
+[nabla-openclaw](https://github.com/AlbanAndrieu/nabla-openclaw/blob/master/docs/pass-triage-local.md).
+Après revue et merge de la version protocole 2, installer depuis un clone
+OpenClaw propre au SHA approuvé avec son installateur utilisateur.
+Aucune copie du moteur ni installation implicite par les dotfiles.
+Les instructions globales routent Codex et Claude vers la même CLI,
+et conservent les outils spécialisés prioritaires des dépôts.
+
+Le HOME réel peut être un checkout de dotfiles : ne jamais y lancer la
+passe. Pour modifier ce dépôt, préparer un clone indépendant, une branche
+de travail synchronisée sur `main` et vérifier la PR existante avant
+`pass-triage start --root "$(git rev-parse --show-toplevel)"`.
+Le mode local n'autorise ni publication automatique ni accès aux secrets
+ou à la configuration professionnelle. Garder les validations runtime
+`NOT_RUN` sans réception réelle. Gates locales de ce dépôt : voir
+`scripts/check-agent-instructions.py` et les tests des hooks existants.

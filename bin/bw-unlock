@@ -15,4 +15,8 @@ fi
 
 BW_PASSWORD="$(pass show "${entry}" | head -n 1)"
 export BW_PASSWORD
-bw unlock --raw --passwordenv BW_PASSWORD
+session="$(bw unlock --raw --passwordenv BW_PASSWORD)"
+unset BW_PASSWORD
+# Share it with other shells and agent sessions (per-user tmpfs, 0600).
+printf '%s' "${session}" | bw-session store || true
+printf '%s\n' "${session}"

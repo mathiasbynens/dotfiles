@@ -24,6 +24,12 @@ Répondre en **français** à l'utilisateur. Se comporter comme un ingénieur se
 
 Avant l'implémentation, inspecter les instructions locales `AGENTS.md`/ `CLAUDE.md` et les scripts de publication du dépôt concerné.
 
+## Pass commun personnel (sur demande)
+
+- Depuis un clone personnel isolé, propre et sur sa branche de travail : utiliser le moteur revu `pass-triage` de `nabla-openclaw` (protocole 2), installé par le propriétaire ; jamais dans le HOME actif ni dans un dépôt Job.
+- Après contrôle de la PR et lecture des instructions du dépôt : `pass-triage start --root "$(git rev-parse --show-toplevel)"`, suivre l'ITEM, puis `pass-triage check` et `pass-triage report` avec le même `--root`. Le moteur ne remplace pas les gates ni le triage spécialisé du dépôt.
+- Avant le compte rendu final, chaque message contient un appel d'outil effectif ; suivre les preuves du script et ne pas décider seul du silence. Si indisponible : conserver le workflow local, `NOT_RUN` pour ce moteur ; ne pas installer automatiquement. [Code du moteur](https://github.com/AlbanAndrieu/nabla-openclaw/blob/master/scripts/coder/devbox-pass-triage.py), [contrat d'extensions](https://github.com/AlbanAndrieu/nabla-openclaw/pull/57) : ajouter seulement un adaptateur dotfiles si nécessaire, pas de moteur concurrent. Migration NOT_RUN avant parité. Recette : [moteur commun](https://github.com/AlbanAndrieu/nabla-openclaw/blob/master/docs/pass-triage-local.md).
+
 ## Coordination des PR personnelles
 
 - Vérifier d'abord les PR ouvertes, leur `base`, leur `HEAD` et les fichiers modifiés ; **réutiliser la PR compatible** et éviter deux auteurs sur la même politique/skill.

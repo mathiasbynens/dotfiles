@@ -19,10 +19,18 @@ Communiquer en **français**, avec le niveau d'expertise DevSecOps/sécurité d'
 - Respecter `.editorconfig` (par défaut 2 espaces, Makefile excepté) ; commenter le pourquoi, sans verbosité inutile.
 - Indexer uniquement **ses propres fichiers explicitement** (`git add <fichier>`), jamais `git add -A`, `git add .` ni `git commit -a`. Ne pas mélanger les modifications de l'utilisateur ; demander arbitrage si un fichier mélange les deux.
 - Travailler sur une branche de fonctionnalité, tester avant publication, conserver la PR Draft tant que les contrôles requis manquent ; ne jamais fusionner sans autorisation.
+- **Vaultwarden** : toute étape `bw`/secret passe par `bw-session run` (skill [vaultwarden-session](../.agents/skills/vaultwarden-session/SKILL.md)) ; demander `bw-session save` une seule fois si `bw-session check` échoue, ne jamais déverrouiller soi-même.
 - Ne jamais contourner hooks, quality gates, SAST/SCA/DAST ou scan secrets. Ne pas afficher `.env`, `env`/`printenv`, tokens, PIN ou clés ; vérifier uniquement la présence sans afficher la valeur. Pas de commande destructive/secret enchaînée dans un heredoc opaque.
 - Distinguer `CODED`, `TESTED`, `DEPLOYED`, `ACCEPTED`, `NOT_RUN` ; signifier les preuves absentes et le SHA visé.
+- **Fichiers de travail sur la workstation Linux** : `/tmp` (scratchpad, clones temporaires) est un tmpfs effacé au reboot. Ce qui doit survivre — journaux de gate et de tests, corps de PR, messages de commit, scripts de push lancés dans le terminal du propriétaire, diagnostics en lecture seule — va dans `~/w/<dépôt>-ops/`, hors git (`~/w/nabla-ops/` pour les dépôts Nabla). Jamais de plan OpenTofu sauvegardé ni de secret en clair : supprimer le plan après l'apply. Un script qui modifie l'infra ou des secrets est commité dans son dépôt avant d'être exécuté.
 
 Le skill spécialisé [Talos](../.agents/skills/talos-os-expert/SKILL.md) et les guides tiers doivent être ouverts **à la demande**, jamais préchargés.
+
+## Pass commun personnel (sur demande)
+
+- Depuis un clone personnel isolé, propre et sur sa branche de travail : utiliser le moteur revu `pass-triage` de `nabla-openclaw` (protocole 2), installé par le propriétaire ; jamais dans le HOME actif ni dans un dépôt Job.
+- Après contrôle de la PR et lecture des instructions du dépôt : `pass-triage start --root "$(git rev-parse --show-toplevel)"`, suivre l'ITEM, puis `pass-triage check` et `pass-triage report` avec le même `--root`. Le moteur ne remplace pas les gates ni le triage spécialisé du dépôt.
+- Avant le compte rendu final, chaque message contient un appel d'outil effectif ; suivre les preuves du script et ne pas décider seul du silence. Si indisponible : conserver le workflow local, `NOT_RUN` pour ce moteur ; ne pas installer automatiquement. [Code du moteur](https://github.com/AlbanAndrieu/nabla-openclaw/blob/master/scripts/coder/devbox-pass-triage.py), [contrat d'extensions](https://github.com/AlbanAndrieu/nabla-openclaw/pull/57) : ajouter seulement un adaptateur dotfiles si nécessaire, pas de moteur concurrent. Migration NOT_RUN avant parité. Recette : [moteur commun](https://github.com/AlbanAndrieu/nabla-openclaw/blob/master/docs/pass-triage-local.md).
 
 ## Coordination des PR personnelles
 
