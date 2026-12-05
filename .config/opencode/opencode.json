@@ -1,6 +1,30 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "model": "nabla/coder",
+  "small_model": "nabla/coder-small",
   "provider": {
+    "nabla": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Nabla LiteLLM (TrueNAS)",
+      "options": {
+        "baseURL": "http://172.17.0.24:4000/v1",
+        "apiKey": "{env:LITELLM_OPENCODE_API_KEY}"
+      },
+      "models": {
+        "coder": {
+          "name": "coder (Claude Sonnet 5.5, fallback gpt-4.1)"
+        },
+        "coder-small": {
+          "name": "coder-small (gpt-4.1-mini, fallback bonsai)"
+        },
+        "gpt-4.1": {
+          "name": "gpt-4.1"
+        },
+        "bonsai": {
+          "name": "bonsai (local)"
+        }
+      }
+    },
     "litellm": {
       "npm": "@ai-sdk/openai-compatible",
       "name": "LiteLLM",
