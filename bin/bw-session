@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Share the Vaultwarden session of the owner's main shell with other shells and
+# agent sessions, without unlocking again. The session file lives in the
+# per-user tmpfs ($XDG_RUNTIME_DIR, mode 0700, cleared at logout/reboot), mode 0600.
+# The session value is never printed. BITWARDENCLI_APPDATA_DIR is stored with it.
+#
+# Usage:
+#   bw-session unlock          # prompt for the master password, unlock and store
+#   bw-session save            # in the unlocked shell: store $BW_SESSION
+#   bw-session store           # store the session read on stdin (used by bw-unlock*)
+#   bw-session run CMD [ARGS]  # run CMD with BW_SESSION (env first, then the file)
+#   bw-session check           # exit 0 when a usable unlocked session exists
+#   bw-session clear           # forget the stored session
+set -Eeuo pipefail
+
+dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+file="${dir}/bw-session"
+# A session only unlocks the data dir it was created with (e.g. ~/.config/bitwarden-aa).
+appdata_file="${file}.appdata"
+
+die() { printf 'bw-session : %s\n' "$*" >&2; exit 1; }
+
+write_session() {
+  local value="$1"
+  [[ -n "${value}" ]] || die "session vide, rien n'est enregistré"
+  [[ -d "${dir}" && -O "${dir}" ]] || die "${dir} absent ou pas à toi"
+  (umask 077 && printf '%s' "${value}" >"${file}.tmp" && mv -f "${file}.tmp" "${file}" &&
+    printf '%s' "${BITWARDENCLI_APPDATA_DIR:-}" >"${appdata_file}")
+}
+
+load_session() {
+  if [[ -n "${BW_SESSION:-}" ]] && BW_SESSION="${BW_SESSION}" bw unlock --check >/dev/null 2>&1; then
+    return 0
+  fi
+  [[ -f "${file}" && ! -L "${file}" && -O "${file}" ]] || return 1
+  [[ "$(stat -c '%a' "${file}")" == 600 ]] || die "${file} doit être en 0600"
+  BW_SESSION="$(<"${file}")"
+  export BW_SESSION
+  if [[ -s "${appdata_file}" ]]; then
+    BITWARDENCLI_APPDATA_DIR="$(<"${appdata_file}")"
+    export BITWARDENCLI_APPDATA_DIR
+  fi
+  bw unlock --check >/dev/null 2>&1
+}
+
+case "${1:-}" in
+  save) write_session "${BW_SESSION:-}"; bw-session check && echo "session enregistrée dans ${file}" ;;
+  store) write_session "$(cat)" ;;
+  unlock)
+    # `bw unlock` only prints an export line; --raw returns the session to store.
+    session="$(bw unlock --raw)" || die "déverrouillage refusé"
+    write_session "${session}"
+    BW_SESSION="${session}" bw unlock --check >/dev/null 2>&1 || die "session enregistrée mais inutilisable"
+    echo "coffre déverrouillé, session enregistrée dans ${file} (valeur non affichée)"
+    ;;
+  check) load_session || die "aucune session déverrouillée : dans ton shell principal, lance 'bw-session save'" ;;
+  run)
+    shift
+    [[ $# -gt 0 ]] || die "usage : bw-session run CMD [ARGS]"
+    load_session || die "aucune session déverrouillée : dans ton shell principal, lance 'bw-session save'"
+    exec "$@"
+    ;;
+  clear) rm -f "${file}" "${appdata_file}" ;;
+  *) sed -n '2,13p' "$0" >&2; exit 2 ;;
+esac
