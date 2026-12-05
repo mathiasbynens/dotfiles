@@ -26,6 +26,20 @@ check() {
   fi
 }
 
+# No SSH master connection to this host: every push needs the YubiKey.
+GITHUB_SSH_CONTROL_HOST=git@yubikey-guard-test.invalid
+export GITHUB_SSH_CONTROL_HOST
+yubikey=guard-yubikey-push.sh
+check "${yubikey}" 2 'git push -u origin feat/x'
+check "${yubikey}" 2 'git -C ~/w/nabla-openclaw push origin --delete old'
+check "${yubikey}" 2 'cd repo && git push 2>&1 | tail -2'
+check "${yubikey}" 2 'ssh -T git@github.com'
+check "${yubikey}" 0 'GIT_SSH_COMMAND="ssh -o BatchMode=yes" git push'
+check "${yubikey}" 0 'git fetch origin && git pull --ff-only'
+check "${yubikey}" 0 'git commit -m "docs: explain git push"'
+check "${yubikey}" 0 'gh pr create --draft --title push'
+check "${yubikey}" 0 'ssh -o BatchMode=yes truenas uptime'
+
 gates=guard-quality-gates.sh
 check "${gates}" 2 'git commit --no-verify -m "x"'
 check "${gates}" 2 'git commit -nm "x"'

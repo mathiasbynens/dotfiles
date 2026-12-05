@@ -13,6 +13,12 @@ if [ "${1:-}" = "--setup" ]; then
   exit 0
 fi
 
+# A new `bw unlock` would void the session other shells and agents use: reuse it.
+if bw-session check >/dev/null 2>&1; then
+  # shellcheck disable=SC2016 # expanded by the inner shell, after bw-session loads it
+  exec bw-session run sh -c 'printf "%s\n" "$BW_SESSION"'
+fi
+
 BW_PASSWORD="$(pass show "${entry}" | head -n 1)"
 export BW_PASSWORD
 session="$(bw unlock --raw --passwordenv BW_PASSWORD)"
