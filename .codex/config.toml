@@ -1,0 +1,301 @@
+model = "gpt-5.6-sol"
+model_reasoning_effort = "ultra"
+service_tier = "priority"
+
+[plugins."vercel-plugin@plugins-cli"]
+enabled = true
+
+[plugins."codex-app-tools@openai-bundled"]
+enabled = true
+
+[plugins."browser@openai-bundled"]
+enabled = true
+
+[plugins."visualize@openai-bundled"]
+enabled = true
+
+[plugins."documents@openai-primary-runtime"]
+enabled = true
+
+[plugins."pdf@openai-primary-runtime"]
+enabled = true
+
+[plugins."spreadsheets@openai-primary-runtime"]
+enabled = true
+
+[plugins."presentations@openai-primary-runtime"]
+enabled = true
+
+[plugins."template-creator@openai-primary-runtime"]
+enabled = true
+
+[plugins."vercel@claude-plugins-official"]
+enabled = true
+
+[plugins."unified-computer-use@openai-bundled"]
+enabled = true
+
+[plugins."oz-harness-support@claude-code-warp"]
+enabled = true
+
+[plugins."warp@claude-code-warp"]
+enabled = true
+
+[plugins."frontend-design@claude-plugins-official"]
+enabled = true
+
+[plugins."mattpocock-skills@claude-plugins-official"]
+enabled = true
+
+[plugins."playwright@claude-plugins-official"]
+enabled = true
+
+[plugins."chrome@openai-bundled"]
+enabled = true
+
+[plugins."ponytail@ponytail"]
+enabled = true
+
+[plugins."superpowers@superpowers-marketplace"]
+enabled = true
+
+[plugins."plan@openai-bundled"]
+enabled = true
+
+[hooks.state."vercel-plugin@plugins-cli:hooks/hooks.json:session_start:0:0"]
+trusted_hash = "sha256:146eedfa10f48cfcb6d2cfb2c8fc36e8d8bb8751d2167ba205fa0b967c8a7f6e"
+
+[hooks.state."vercel-plugin@plugins-cli:hooks/hooks.json:session_start:0:1"]
+trusted_hash = "sha256:1b7bf88920f9d93c5bd508088299ba969739865da51a3043b931819328abf7d5"
+
+[hooks.state."vercel-plugin@plugins-cli:hooks/hooks.json:session_start:0:2"]
+trusted_hash = "sha256:7c0c78b3d111a81aed993357e32d997f3996cf32bbf4ab475efe9ce08772673a"
+
+[hooks.state."oz-harness-support@claude-code-warp:hooks/hooks.json:post_tool_use:0:0"]
+trusted_hash = "sha256:310162bc7135650d9fbb79e01119058e64d9cceecc0918382de885dad8071efe"
+trusted_content_hash = "sha256:b2ec04721a1bb3df0aeb12757a12fe0077a370d2c5292be32a2ec15c888fe418"
+
+[hooks.state."oz-harness-support@claude-code-warp:hooks/hooks.json:session_start:0:0"]
+trusted_hash = "sha256:6a3d81c6d7ea4720c48e6d4812434ca01d8a47adc12ad49b0d600b3a3d4bdee5"
+trusted_content_hash = "sha256:b2ec04721a1bb3df0aeb12757a12fe0077a370d2c5292be32a2ec15c888fe418"
+
+[hooks.state."oz-harness-support@claude-code-warp:hooks/hooks.json:session_end:0:0"]
+trusted_hash = "sha256:8b5204f050fde1ada826f4a11d5da0df286e1bc3be9ad507d4f97e3f4893cd39"
+trusted_content_hash = "sha256:b2ec04721a1bb3df0aeb12757a12fe0077a370d2c5292be32a2ec15c888fe418"
+
+[hooks.state."oz-harness-support@claude-code-warp:hooks/hooks.json:user_prompt_submit:0:0"]
+trusted_hash = "sha256:15f6fdb688803bf55a4450d9a8b18277487bb7178421525875d93f5a665deb42"
+trusted_content_hash = "sha256:b2ec04721a1bb3df0aeb12757a12fe0077a370d2c5292be32a2ec15c888fe418"
+
+[hooks.state."oz-harness-support@claude-code-warp:hooks/hooks.json:stop:0:0"]
+trusted_hash = "sha256:092e9cb1a2e5c816e80f255ce10d61df5f02ee838626dd7e5cf344c219661fef"
+trusted_content_hash = "sha256:b2ec04721a1bb3df0aeb12757a12fe0077a370d2c5292be32a2ec15c888fe418"
+
+[hooks.state."ponytail@ponytail:hooks/claude-codex-hooks.json:session_start:0:0"]
+trusted_hash = "sha256:defea43402fc8edba23234c694a1117cf80efc2da38968a40a1004cd9d63f725"
+trusted_content_hash = "sha256:bb19f45f93f31bc3e23978548d3529b3b0ace588749f761771807a3b41f775df"
+
+[hooks.state."ponytail@ponytail:hooks/claude-codex-hooks.json:user_prompt_submit:0:0"]
+trusted_hash = "sha256:5aa5ec474e0bb546f207794993b37fdf7507e54a64e09216be164c5b7b42a197"
+trusted_content_hash = "sha256:bb19f45f93f31bc3e23978548d3529b3b0ace588749f761771807a3b41f775df"
+
+[hooks.state."ponytail@ponytail:hooks/claude-codex-hooks.json:subagent_start:0:0"]
+trusted_hash = "sha256:5b2c1dfa8c7ecc5e8881c8e69479f65d46ed727e0bc5b8e7b4553cee9e5c3daf"
+trusted_content_hash = "sha256:bb19f45f93f31bc3e23978548d3529b3b0ace588749f761771807a3b41f775df"
+
+[hooks.state."vercel-plugin@plugins-cli:hooks/hooks.json:session_end:0:0"]
+trusted_hash = "sha256:9414154878f7ed6af2691aa2d61f3c57d866fb27b65aa638e7ddd635a2cc75a5"
+trusted_content_hash = "sha256:88f9c56fff544708e2eaca4647c5217fe3f671ad5dab72d0b819da4c7048816f"
+
+[hooks.state."vercel@claude-plugins-official:hooks/hooks.json:post_tool_use:0:0"]
+trusted_hash = "sha256:8e8342b887788e4149d3d19edddfea5bde6b45162d036fa611b32538d1dad97b"
+trusted_content_hash = "sha256:d82b848d22fdead2c9636ce0e3345a0613cdbac3ee04a7f88aea70d87f82da34"
+
+[hooks.state."vercel@claude-plugins-official:hooks/hooks.json:session_start:0:0"]
+trusted_hash = "sha256:3854f8501763b92012b4def8de676279493adfbaec8cc1d00ce72b8e80341b1c"
+trusted_content_hash = "sha256:d82b848d22fdead2c9636ce0e3345a0613cdbac3ee04a7f88aea70d87f82da34"
+
+[hooks.state."vercel@claude-plugins-official:hooks/hooks.json:session_start:0:1"]
+trusted_hash = "sha256:34d8e6e4abd36e2448fe0032fd7a20e075b3c985eea7290379689add51264a03"
+trusted_content_hash = "sha256:d82b848d22fdead2c9636ce0e3345a0613cdbac3ee04a7f88aea70d87f82da34"
+
+[hooks.state."vercel@claude-plugins-official:hooks/hooks.json:session_start:0:2"]
+trusted_hash = "sha256:2ebad29288ff7fb558b111a94eea88404fdd80f7739be1bea8098ddea09b31d0"
+trusted_content_hash = "sha256:d82b848d22fdead2c9636ce0e3345a0613cdbac3ee04a7f88aea70d87f82da34"
+
+[hooks.state."vercel@claude-plugins-official:hooks/hooks.json:session_end:0:0"]
+trusted_hash = "sha256:5612c7e3703ff80a8463df9f42b5c4c21a21578c072ea585f90ebcfca2547929"
+trusted_content_hash = "sha256:d82b848d22fdead2c9636ce0e3345a0613cdbac3ee04a7f88aea70d87f82da34"
+
+[hooks.state."warp@claude-code-warp:hooks/hooks.json:permission_request:0:0"]
+trusted_hash = "sha256:b8a12698a4cb64d767edd82090f55ad4d6ffaae0e829a5ad6c0b13d1e1d749a0"
+trusted_content_hash = "sha256:876584ae365ba98088d661e566cf81aada8b1e94b7088baaf8c594e024f5d891"
+
+[hooks.state."warp@claude-code-warp:hooks/hooks.json:post_tool_use:0:0"]
+trusted_hash = "sha256:645f5c88fe5517fb11be9028aba060bb4651ddde18cc4a702bca0593d9231435"
+trusted_content_hash = "sha256:876584ae365ba98088d661e566cf81aada8b1e94b7088baaf8c594e024f5d891"
+
+[hooks.state."warp@claude-code-warp:hooks/hooks.json:session_start:0:0"]
+trusted_hash = "sha256:6c0b0fe34d02f93b3bc6c122a2f10fd46f17a6a4664061a47532ed548122cfb9"
+trusted_content_hash = "sha256:876584ae365ba98088d661e566cf81aada8b1e94b7088baaf8c594e024f5d891"
+
+[hooks.state."warp@claude-code-warp:hooks/hooks.json:user_prompt_submit:0:0"]
+trusted_hash = "sha256:61fd2273d74dce7604b6bb4e18bfa8da89ec59d4bde8ae4f90442bc3421b796b"
+trusted_content_hash = "sha256:876584ae365ba98088d661e566cf81aada8b1e94b7088baaf8c594e024f5d891"
+
+[hooks.state."warp@claude-code-warp:hooks/hooks.json:stop:0:0"]
+trusted_hash = "sha256:092e9cb1a2e5c816e80f255ce10d61df5f02ee838626dd7e5cf344c219661fef"
+trusted_content_hash = "sha256:876584ae365ba98088d661e566cf81aada8b1e94b7088baaf8c594e024f5d891"
+
+[projects."/workspace/users/albandrieu30/fastapi-sample"]
+trust_level = "trusted"
+
+[projects."/workspace/users/albandrieu30/nabla-site-alban"]
+trust_level = "trusted"
+
+[projects."/workspace/users/albandrieu30/nabla-site-bababou"]
+trust_level = "trusted"
+
+[projects."/home/albandrieu"]
+trust_level = "trusted"
+
+[projects."/home/albandrieu/w/ansible-workstation"]
+trust_level = "trusted"
+
+[projects."/home/albandrieu/w/nabla-compose"]
+trust_level = "trusted"
+
+[projects."/home/albandrieu/w/fastapi-sample"]
+trust_level = "trusted"
+
+[projects."/home/albandrieu/w/nabla-yubikey"]
+trust_level = "trusted"
+
+[projects."/home/albandrieu/w/nabla-openclaw"]
+trust_level = "trusted"
+
+[projects."/home/albandrieu/ChatGPT/nabla-site-bababou"]
+trust_level = "trusted"
+
+[projects."/home/albandrieu/w/nabla-site-alban"]
+trust_level = "trusted"
+
+[mcp_servers.next-devtools]
+command = "npx"
+args = [
+    "-y",
+    "next-devtools-mcp@latest",
+]
+
+[mcp_servers.node_repl]
+args = []
+command = "/usr/lib/chatgpt/resources/cua_node/bin/node_repl"
+env_vars = ["BROWSER_USE_ACCESS_EXECUTOR_ID", "BROWSER_USE_ACCESS_PIPE_PATH", "BROWSER_USE_ACCESS_VERIFYING_IDENTITY", "CODEX_APP_RUNTIME_CLI_PATH"]
+startup_timeout_sec = 120
+
+[mcp_servers.node_repl.env]
+NODE_REPL_NATIVE_PIPE_CONNECT_TIMEOUT_MS = "1000"
+NODE_REPL_NODE_MODULE_DIRS = "/usr/lib/chatgpt/resources/cua_node/lib/node_modules"
+NODE_REPL_NODE_PATH = "/usr/lib/chatgpt/resources/cua_node/bin/node"
+NODE_REPL_TRUSTED_CODE_PATHS = "/home/albandrieu/.codex:/usr/lib/chatgpt/resources/cua_node/lib/node_modules"
+CODEX_HOME = "/home/albandrieu/.codex"
+BROWSER_USE_AVAILABLE_BACKENDS = "chrome,iab,mcpapps"
+BROWSER_USE_TINYSKY_ENABLED = "1"
+NODE_REPL_INSTRUCTIONS_USE_CASE_BROWSER = ""
+NODE_REPL_INSTRUCTIONS_USE_CASE_CHROME = ""
+BROWSER_USE_CODEX_APP_BUILD_FLAVOR = "prod"
+BROWSER_USE_CODEX_APP_VERSION = "26.1123.92249"
+NODE_REPL_TRUSTED_SERVICES = '{"browser":"/home/albandrieu/.codex/plugins/cache/openai-bundled/browser/26.1123.92249/scripts/browser-service.mjs"}'
+CODEX_CLI_PATH = "/usr/lib/chatgpt/resources/codex"
+NODE_REPL_LAZY_TRUSTED_WORKER = "0"
+
+[mcp_servers.GitKraken]
+command = "/home/albandrieu/.config/Cursor/User/globalStorage/eamodio.gitlens/gk"
+args = [
+    "mcp",
+    "--host=cursor",
+    "--source=gitlens",
+    "--scheme=cursor",
+]
+enabled = false
+
+[mcp_servers."awslabs.core-mcp-server"]
+command = "uvx"
+args = ["awslabs.core-mcp-server@latest"]
+
+[mcp_servers."awslabs.core-mcp-server".env]
+FASTMCP_LOG_LEVEL = "ERROR"
+
+[mcp_servers.fastapi_mcp]
+url = "http://127.0.0.1:8091/llm/mcp"
+
+[mcp_servers."io.github.ChromeDevTools/chrome-devtools-mcp"]
+command = "npx"
+args = [
+    "-y",
+    "chrome-devtools-mcp@0.21.0",
+    "--no-usage-statistics",
+]
+
+[mcp_servers.kubernetes-readonly]
+command = "npx"
+args = ["mcp-server-kubernetes"]
+enabled = false
+
+[mcp_servers.kubernetes-readonly.env]
+ALLOW_ONLY_NON_DESTRUCTIVE_TOOLS = "true"
+
+[mcp_servers.mcp-server-docker]
+command = "uvx"
+args = ["mcp-server-docker"]
+
+[mcp_servers.supabase]
+url = "https://mcp.supabase.com/mcp?project_ref=hxvovczuiqwatrbkomvz"
+
+[mcp_servers.Notion]
+url = "https://mcp.notion.com/mcp"
+
+[marketplaces.openai-bundled]
+source_type = "local"
+source = "/home/albandrieu/.codex/.tmp/bundled-marketplaces/openai-bundled"
+
+[marketplaces.openai-primary-runtime]
+source_type = "local"
+source = "/home/albandrieu/.cache/codex-runtimes/codex-primary-runtime/plugins/openai-primary-runtime"
+
+[marketplaces.claude-plugins-official]
+source_type = "git"
+source = "https://github.com/anthropics/claude-plugins-official.git"
+
+[marketplaces.claude-code-warp]
+source_type = "git"
+source = "https://github.com/warpdotdev/claude-code-warp.git"
+
+[marketplaces.ponytail]
+source_type = "git"
+source = "https://github.com/DietrichGebert/ponytail.git"
+
+[marketplaces.superpowers-marketplace]
+source_type = "git"
+source = "https://github.com/obra/superpowers-marketplace.git"
+
+[features]
+js_repl = false
+memories = true
+
+[desktop]
+external-agent-import-sync-enabled = true
+conversationDetailMode = "STEPS_COMMANDS"
+ambient-suggestions-enabled = true
+keepRemoteControlAwakeWhilePluggedIn = true
+migratedFollowUpQueueToSteer = true
+
+[tui]
+screen_reader_detection_done = true
+
+[tui.model_availability_nux]
+"gpt-6.1-sol" = 2
+
+[memories]
+generate_memories = true
+use_memories = true

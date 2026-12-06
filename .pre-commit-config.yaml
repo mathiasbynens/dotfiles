@@ -1,0 +1,468 @@
+# vi: ft=yaml.ansible.jinja2
+---
+# fail_fast: true
+minimum_pre_commit_version: 4.3.0
+exclude: |
+  (?x)^(
+      .*\{\{.*\}\}.*|     # Exclude any files with cookiecutter variables
+      docs/site/.*|       # Exclude mkdocs compiled files
+      docs/_build/.*|
+      \.history/.*|       # Exclude history files
+      .*cache.*/.*|       # Exclude cache directories
+      .*venv.*/.*|        # Exclude virtual environment directories
+      .direnv/.*|
+      .yarn/.*|
+      .ansible/.*|
+      node_modules/.*|
+      .npm/.*|
+      .nuxt/.*|
+      .netlify.*|
+  )$
+ci:
+  # format compatible with commitlint
+  autoupdate_commit_msg: "chore: pre-commit autoupdate"
+  autoupdate_schedule: monthly
+  autofix_commit_msg: |
+    chore: auto fixes from pre-commit.com hooks
+    for more information, see https://pre-commit.ci
+  skip:
+    # https://github.com/pre-commit-ci/issues/issues/55
+    - pip-compile
+    - pyright
+    - schemas
+  submodules: true
+default_install_hook_types:
+  - pre-commit
+  - commit-msg
+repos:
+  # ---------------------------------------------------------------------------- #
+  #                              🔄 Pre-Commit Hooks                             #
+  # ---------------------------------------------------------------------------- #
+  # - repo: meta
+  #   hooks:
+  #     - id: check-useless-excludes
+
+  # ---------------------------- 📁 Filesystem Tools --------------------------- #
+  - repo: https://github.com/pre-commit/pre-commit-hooks.git
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        name: "📁 filesystem/⚙️ exec · Remove trailing whitespace"
+        args: [--markdown-linebreak-ext=md]
+      - id: fix-byte-order-marker
+        name: "📁 filesystem/⚙️ exec · Verify byte order"
+      - id: mixed-line-ending
+        name: "📁 filesystem/⚙️ exec · Verify mixed line ending"
+        args: [--fix=lf]
+      - id: end-of-file-fixer
+        name: "📁 filesystem/⚙️ exec · Verify end of file"
+      - id: check-executables-have-shebangs
+        name: "📁 filesystem/⚙️ exec · Verify shebang preset"
+        # exclude: >
+        #   (?x)^(
+        #       .mvn/|
+        #       .venv|
+        #       .direnv|
+        #   )$
+      - id: check-shebang-scripts-are-executable
+        name: "📁 filesystem/⚙️ exec · Verify script permissions"
+      - id: check-symlinks
+        name: "📁 filesystem/🔗 symlink · Check symlink validity"
+      - id: destroyed-symlinks
+        name: "📁 filesystem/🔗 symlink · Detect broken symlinks"
+      - id: debug-statements
+        name: "📁 filesystem/📝 debug · Check debug statements"
+      - id: check-ast
+        name: "📁 filesystem/📝 ast · Check ast"
+      - id: check-builtin-literals
+        name: "📁 filesystem/📝 literals · Check builtin literals"
+      - id: check-case-conflict
+        name: "📁 filesystem/📝 names · Check case sensitivity"
+      - id: check-illegal-windows-names
+        name: "📁 filesystem/📝 names · Validate Windows filenames"
+      - id: check-docstring-first
+        name: "📁 filesystem/📝 docstring · Validate docstring first"
+      - id: name-tests-test
+        name: "📁 filesystem/📝 names · Check tests names"
+      # --------------------------- 🔍 Code Quality Tools -------------------------- #
+      - id: check-json
+        name: "📁 filesystem/📝 json · Check json"
+      - id: check-toml
+        name: "📁 filesystem/📜 toml - Check toml"
+        # Warp writes TOML 1.1 multi-line inline tables, rejected by the TOML 1.0 parser
+        exclude: ^\.warp/settings\.toml$
+      - id: check-xml
+        name: "📁 filesystem/📜 xml - Check xml"
+      - id: check-yaml
+        name: "📁 filesystem/📜 yaml - Check yaml"
+        args: [--allow-multiple-documents]
+      - id: sort-simple-yaml
+        name: "🔀 sort/📜 yaml - Sort yaml"
+      - id: file-contents-sorter
+        name: "🔀 sort/📜 file · Sort contents"
+      - id: requirements-txt-fixer
+        name: "🔀 sort/🐍 json · Sort requirements"
+      # ------------------------------- 🌳 Git Tools ------------------------------- #
+      - id: check-merge-conflict
+        name: "🌳 git · Detect conflict markers"
+      - id: forbid-new-submodules
+        name: "🌳 git · Prevent submodule creation"
+      # - id: no-commit-to-branch
+      #   name: "🌳 git · Protect main branches"
+      #   args: [--branch, main, --branch, master, --branch, release/*]
+      - id: check-added-large-files
+        name: "🌳 git · Block large file commits"
+        args: [--maxkb=123]
+        exclude: >
+          (?x)^(
+            .pnp.cjs|
+            package-lock.json|
+            npm-shrinkwrap.json|
+            poetry.lock|
+            Pipfile.lock|
+            yarn.lock|
+            sbom.json|
+          )$
+      # ----------------------------- 🔒 Security Tools ---------------------------- #
+      - id: detect-private-key
+        name: "🔒 security · Detect private keys"
+
+  - repo: https://github.com/pre-commit/pre-commit.git
+    rev: v4.7.0
+    hooks:
+      - id: validate_manifest
+        name: "🤖 manifest · Validate manifest scripts"
+
+  - repo: https://github.com/doublify/pre-commit-hindent.git
+    rev: b3680b6ebf9f7cf29b19307f246adef66756feef
+    hooks:
+      - id: hindent
+        name: "🤖 hindent · Format scripts"
+
+  - repo: https://github.com/asottile/add-trailing-comma
+    rev: v4.0.0
+    hooks:
+      - id: add-trailing-comma
+        name: "🤖 comma · Add trailing comma"
+
+  # --------------------------- 🔍 Code Quality Tools -------------------------- #
+
+  ### Python Tools ###
+  - repo: https://github.com/asottile/pyupgrade
+    rev: v3.22.0
+    hooks:
+      - id: pyupgrade
+        name: "🐍 python · Py Upgrade"
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-format
+        name: "🐍 python · Format with Ruff"
+      # - id: ruff
+      #   name: "🐍 python · Lint and perform unsafe auto-fixes with Ruff"
+      #   args: [--unsafe-fixes]
+      # - id: ruff-check
+      #   name: "🐍 python · Check with Ruff"
+      #   args: [--fix]
+
+  # - repo: https://github.com/RobertCraigie/pyright-python
+  #   rev: v1.1.406
+  #   hooks:
+  #     - id: pyright
+  #       name: "🐍 python · Check types"
+  - repo: https://github.com/abravalheri/validate-pyproject
+    rev: v0.27
+    hooks:
+      - id: validate-pyproject
+        name: "🐍 python · Validate pyproject.toml"
+        additional_dependencies: ["validate-pyproject-schema-store[all]"]
+
+  # ----------------------------- ⚡️ uv Build Tools ---------------------------- #
+  # This helps ensure cross-compatibility with people who don't wish to use uv
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    # uv version.
+    rev: 0.13.10
+    hooks:
+      - id: uv-sync
+        name: "⚡️ uv · Sync dependencies with uv"
+      - id: uv-lock
+        name: "⚡️ uv · Update dependency lockfile"
+      - id: uv-lock
+        name: "⚡️ uv · Upgrade via uv sync --upgrade"
+        alias: deps
+        args: ["--upgrade"]
+        stages: [manual]
+      - id: uv-export
+        name: "⚡️ uv · Export dependencies to requirements.txt"
+        args:
+          - "--no-dev"
+          - "--no-emit-package"
+          - ansible-core
+          - "--no-emit-package"
+          - resolvelib
+          - "--no-emit-package"
+          - ruamel-yaml-clib
+          - "--no-emit-package"
+          - tomli
+          - "--no-emit-package"
+          - typing-extensions
+          - "--no-emit-project"
+          - "--no-hashes"
+          - "-o"
+          - ".config/requirements-lock.txt"
+
+  ### Shell ###
+  # - repo: https://github.com/scop/pre-commit-shfmt
+  #   rev: v3.12.0-2
+  #   hooks:
+  #     # Choose one of:
+  #     # - id: shfmt         # native (requires Go to build)
+  #     - id: shfmt-docker # Docker image (requires Docker to run)
+  #       name: "🐚 🐳 shell · Format shell scripts"
+  # - repo: https://github.com/detailyang/pre-commit-shell
+  #   rev: 1.0.5
+  #   hooks:
+  #     - id: shell-lint
+  #       name: "🐚 shell · Lint shell scripts"
+  #       args: [-x]
+  #       exclude: >
+  #         (?x)^(
+  #           mvnw|
+  #           biscuitcutter.sh|
+  #           hooks|
+  #           tests/.*|
+  #           docs/Makefile|
+  #           .envrc|
+  #         )$
+
+  - repo: https://github.com/openstack/bashate
+    rev: 2.1.1
+    hooks:
+      - id: bashate
+        name: "🐚 shell · Check shell script code style"
+        args: [-i, "E003,E006"]
+        # zsh files are not bash; .macos embeds tab-indented AppleScript heredocs
+        exclude: ^(\.macos|\.zshrc|\.zprofile|\.zshenv)$
+
+  ### Makefile ###
+  - repo: https://github.com/mrtazz/checkmake.git
+    rev: v0.3.0
+    hooks:
+      - id: checkmake
+        name: "🐮 Makefile · Lint Makefile"
+
+  ### Notebooks ###
+  - repo: https://github.com/nbQA-dev/nbQA
+    rev: 1.10.0
+    hooks:
+      - id: nbqa
+        entry: nbqa mdformat
+        name: "📓 notebook · Format markdown cells"
+        args: ["--nbqa-md"]
+        types: [jupyter]
+        additional_dependencies:
+          - mdformat
+          - mdformat-gfm
+          - mdformat-ruff
+          - mdformat-frontmatter
+          - ruff
+      # - id: nbqa-mypy
+      #   name: "📓 notebook · Type-check cells"
+
+  ### Markdown ###
+  # - repo: https://github.com/hukkin/mdformat
+  #   rev: 1.0.0
+  #   hooks:
+  #     - id: mdformat
+  #       name: "📝 markdown · Format markdown"
+  #       additional_dependencies:
+  #         - mdformat-gfm # GitHub-Flavored Markdown support
+  #         - mdformat-ruff # Python code formatting
+  #         - mdformat-frontmatter # YAML frontmatter support
+  #         - ruff # Required for mdformat-ruff
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.50.1
+    hooks:
+      - id: markdownlint
+        name: "📝 markdown · Lint markdown"
+
+  ### Javascript & Web Tools ###
+  # - repo: https://github.com/biomejs/pre-commit
+  #   rev: "v2.2.6"
+  #   hooks:
+  #     - id: biome-check
+  #       name: "🟨 javascript · Lint, format, and safe fixes with Biome"
+  #       additional_dependencies: ["@biomejs/biome@1.9.4"]
+  #       exclude: >
+  #         (?x)^(
+  #             trivy-sbom.json|
+  #             my-app/public/.*|
+  #         )$
+
+  - repo: https://github.com/Lucas-C/pre-commit-hooks-nodejs
+    rev: v1.1.2
+    hooks:
+      - id: htmllint
+        name: "📝 html · Lint html"
+        args: [--config, .eslintrc.json]
+        files: ^src/
+      - id: htmlhint
+        name: "📝 html · Hint html"
+        args: [--config, .htmlhintrc]
+      - id: markdown-toc
+        name: "📝 markdown · Toc markdown"
+        args: [--maxdepth, "3", -i]
+
+  ### PNG Images ###
+  # - repo: https://github.com/shssoichiro/oxipng
+  #   rev: v9.1.5
+  #   hooks:
+  #     - id: oxipng
+  #       name: "🖼️ images · Optimize PNG files"
+  #       args: ["-o", "4", "--strip", "safe", "--alpha"]
+
+  ### Additional File Types ###
+  - repo: https://github.com/rbubley/mirrors-prettier
+    rev: v3.10.1
+    hooks:
+      - id: prettier
+        name: "✨ misc-files · Format misc web files"
+        types_or: [yaml, html, scss]
+        exclude: >
+          (?x)^(
+              trivy-sbom.json|
+              [^/]+\.sops\.yaml$|
+          )$
+
+  ### Data & Config Validation ###
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.39.0
+    hooks:
+      - id: check-github-workflows
+        name: "🧩 github-actions · Validate gh workflow files"
+        args: ["--verbose"]
+      - id: check-taskfile
+        name: "✅ taskfile · Validate Task configuration"
+
+  - repo: https://github.com/hadolint/hadolint
+    rev: v2.15.1
+    hooks:
+      - id: hadolint-docker
+        name: "🐳 hadolint · Validate Dockerfile"
+
+  # ----------------------------- 🔒 Security Tools ---------------------------- #
+
+  - repo: https://github.com/IamTheFij/ansible-pre-commit
+    rev: v1.0.1
+    hooks:
+      - id: encryption-check
+        name: "🔒 security · Detect encryption"
+  - repo: https://github.com/zricethezav/gitleaks
+    rev: v8.30.0
+    hooks:
+      # Uses the gitleaks binary from PATH (installed by mise), no Docker needed
+      - id: gitleaks-system
+        name: "🔒 security · Detect hardcoded secrets"
+        entry: gitleaks git --pre-commit --staged --redact --verbose
+        pass_filenames: false
+  - repo: local
+    hooks:
+      # Uses the ggshield binary from PATH (installed by mise)
+      - id: ggshield
+        name: "🔒 security · Detect hardcoded secrets : ggshield"
+        entry: ggshield secret scan pre-commit
+        language: system
+        pass_filenames: false
+        stages: [pre-commit]
+      # ~ is shared by the work Mac and the personal Ubuntu: use $HOME or ~.
+      # Excluded files are generated by their tool with absolute paths.
+      - id: no-hardcoded-home
+        name: "🏠 home · No hardcoded home directory path"
+        entry: "/home/albandrie[u]|/User[s]/[a-z]"
+        language: pygrep
+        exclude: ^(\.codex/config\.toml|\.mrtrust|\.config/systemd/user/.*|\.agents/skills/statusline/SKILL\.md|bin/check-terminal-config)$
+
+  ### Ansible ###
+  # Disable because too slow
+  # - repo: https://github.com/ansible-community/ansible-lint.git
+  #   rev: v25.9.2
+  #   hooks:
+  #     - id: ansible-lint
+  #       name: "📜 ansible - Lint Ansible"
+  #       # args: [--verbose]
+  #       files: \.(yaml|yml)$
+  #       exclude: >
+  #         (?x)^(
+  #           .travis.yml|
+  #           docker/|
+  #           requirements.yml|
+  #           playbooks/group_vars/all/vault.yml|
+  #           .gitlab-ci.yml|
+  #         )$
+
+  - repo: https://github.com/adrienverge/yamllint.git
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+        name: "📜 yamllint - Lint Yaml"
+        args: [--format, parsable, --strict]
+        # sops-encrypted files are written by sops, not by hand
+        exclude: '[^/]+\.sops\.yaml$'
+
+  # ---------------------------------------------------------------------------- #
+  #                            📝 Commit Message Hooks                           #
+  # ---------------------------------------------------------------------------- #
+  #
+  # --------------------------- ✍️ Git Commit Quality -------------------------- #
+
+  ### Commit Message Standards ###
+  - repo: https://github.com/commitizen-tools/commitizen
+    rev: v4.20.1
+    hooks:
+      - id: commitizen
+        name: "🌳 git · Validate commit message"
+        stages: [commit-msg]
+        additional_dependencies: [cz-conventional-gitmoji]
+      - id: commitizen-branch
+        stages: [pre-push]
+
+  - repo: https://github.com/jorisroovers/gitlint
+    rev: v0.19.1
+    hooks:
+      - id: gitlint
+        name: "🌳 git · Lint"
+
+  # ---------------------------------------------------------------------------- #
+  #                            👑 Mega linter                                    #
+  # ---------------------------------------------------------------------------- #
+
+  # - repo: https://github.com/oxsecurity/megalinter
+  #   rev: v9.0.1
+  #   hooks:
+  #     - id: megalinter-incremental  # Faster, less thorough
+  #       name: "👑 🐳 megalinter - All in linter"
+  #       stages:
+  #         - pre-commit
+  #       args:
+  #         - mega-linter-runner
+  #         - --containername
+  #         - "megalinter-incremental"
+  #         - --remove-container
+  #         # - --fix
+  #         # - --env
+  #         # - "'APPLY_FIXES=all'"
+  #         - --env
+  #         - "'CLEAR_REPORT_FOLDER=true'"
+  #         - --env
+  #         - "'LOG_LEVEL=warning'"
+  #         - --filesonly
+  #         - --flavor
+  #         - "python"
+
+  # Analyze GitHub Actions security on staged workflow files, using the
+  # same pinned project-level zizmor version as nabla-compose.
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.31.1
+    hooks:
+      - id: zizmor
+        args: [--offline]

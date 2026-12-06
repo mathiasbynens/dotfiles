@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Exec=/usr/bin/barrier
+Hidden=true
+NoDisplay=false
+X-GNOME-Autostart-enabled=false
+Name[en_US]=barrier
+Name=barrier
+Comment[en_US]=barrier
+Comment=barrier

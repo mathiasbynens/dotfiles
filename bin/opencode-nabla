@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Start OpenCode with its TrueNAS LiteLLM key (opencode-ide, nabla-compose
+# config/litellm/workstation-ide-keys.json), read from Vaultwarden and never printed.
+# Usage: bw-session run opencode-nabla [opencode arguments]
+set -euo pipefail
+LITELLM_OPENCODE_API_KEY="$(bw get item nabla/workstation/opencode | python3 -c '
+import json, sys
+print(next(f["value"] for f in json.load(sys.stdin)["fields"] if f["name"] == "LITELLM_OPENCODE_API_KEY"))')"
+export LITELLM_OPENCODE_API_KEY
+unset BW_SESSION
+exec opencode "$@"

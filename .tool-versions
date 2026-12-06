@@ -1,0 +1,15 @@
+poetry     2.4.1
+ruby       3.4.7
+terragrunt 0.95.1
+terraform  1.14.0
+act        latest # 0.2.74
+awscli     latest # 2.24.4
+dagger     latest # 0.15.4
+glab       latest # 1.53.0
+helm       latest # 4.0.4
+k9s        latest # 0.32.7
+kubectl    latest # 1.35.0
+kind       latest # 0.26.0
+ansible    latest
+kube-score latest # 1.20.0
+mkcert     latest # 1.4.4

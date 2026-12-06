@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Unlock Vaultwarden without typing the master password: it is stored in pass (GPG).
+# Once the OpenPGP encryption subkey is on the YubiKey (nabla-yubikey roadmap, step 0),
+# reading it needs the YubiKey (touch + OpenPGP PIN). No PIV slot is used.
+# Usage: export BW_SESSION="$(bw-unlock)"
+# One-time setup: bw-unlock --setup
+set -euo pipefail
+
+entry="${BW_PASS_ENTRY:-vaultwarden/master}"
+
+if [ "${1:-}" = "--setup" ]; then
+  pass insert "${entry}"
+  exit 0
+fi
+
+# A new `bw unlock` would void the session other shells and agents use: reuse it.
+if bw-session check >/dev/null 2>&1; then
+  # shellcheck disable=SC2016 # expanded by the inner shell, after bw-session loads it
+  exec bw-session run sh -c 'printf "%s\n" "$BW_SESSION"'
+fi
+
+BW_PASSWORD="$(pass show "${entry}" | head -n 1)"
+export BW_PASSWORD
+session="$(bw unlock --raw --passwordenv BW_PASSWORD)"
+unset BW_PASSWORD
+# Share it with other shells and agent sessions (per-user tmpfs, 0600).
+printf '%s' "${session}" | bw-session store || true
+printf '%s\n' "${session}"

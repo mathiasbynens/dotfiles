@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+# shellcheck shell=bash
 
 # Easier navigation: .., ..., ...., ....., ~ and -
 alias ..="cd .."
@@ -14,6 +14,37 @@ alias dl="cd ~/Downloads"
 alias dt="cd ~/Desktop"
 alias p="cd ~/projects"
 alias g="git"
+alias gco="oco --fgm --no-verify"
+
+# Navigation
+alias cdr="cd ~/w"
+
+# Git
+alias gs='git status'
+alias gd='git diff'
+alias gl='git log --oneline --decorate --graph -20'
+
+# Mise
+alias mi='mise install'
+alias mc='mise current'
+# Claude Code inside the current project's mise env, so .mcp.json ${VAR} headers
+# (MCP_OPS_KEY, DIAGNOSTICS_ACCESS_KEY from .env.local) reach the MCP clients.
+
+# Claude via mise — Ubuntu uniquement.
+# Attention : bypassPermissions supprime les confirmations habituelles.
+if [[ ${OSTYPE:-} == linux* ]] &&
+   [[ -r /etc/os-release ]] &&
+   command grep -Eq '^ID="?ubuntu"?$' /etc/os-release; then
+  alias claudem='mise exec -- claude --permission-mode bypassPermissions'
+fi
+
+# Homelab SSH masters: one PIN + touch each. ~/.config/ssh/common.conf names the socket
+# ~/.ssh/cm-%r@%h:%p, so scripts and BatchMode calls reuse it; never pass -S here.
+alias ssht='ssh -O check truenas 2>/dev/null || ssh -fN -o ControlMaster=yes -o ControlPersist=4h truenas'
+alias sshp='ssh -O check -p 9922 admin@172.17.0.1 2>/dev/null || ssh -fN -o ControlMaster=yes -o ControlPersist=4h -p 9922 admin@172.17.0.1'
+
+alias cde="cd ${PROJECT_DEV}/${PROJECT_EXTRACTION}"
+alias cdc="cd ${WORKSPACE_ENV:-${PROJECT_DEV}/env}/config"
 
 # Detect which `ls` flavor is in use
 if ls --color > /dev/null 2>&1; then # GNU `ls`
@@ -49,14 +80,16 @@ alias sudo='sudo '
 alias week='date +%V'
 
 # Get macOS Software Updates, and update installed Ruby gems, Homebrew, npm, and their installed packages
-alias update='sudo softwareupdate -i -a; brew update; brew upgrade; brew cleanup; npm install npm -g; npm update -g; sudo gem update --system; sudo gem update; sudo gem cleanup'
+[[ $OSTYPE == darwin* ]] && {
+  alias update='sudo softwareupdate -i -a; brew update; brew upgrade; brew cleanup; npm install npm -g; npm update -g; sudo gem update --system; sudo gem update; sudo gem cleanup'
+}
 
 # Google Chrome
 alias chrome='/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome'
 alias canary='/Applications/Google\ Chrome\ Canary.app/Contents/MacOS/Google\ Chrome\ Canary'
 
 # IP addresses
-alias ip="dig +short myip.opendns.com @resolver1.opendns.com"
+# alias ip="dig +short myip.opendns.com @resolver1.opendns.com"
 alias localip="ipconfig getifaddr en0"
 alias ips="ifconfig -a | grep -o 'inet6\? \(addr:\)\?\s\?\(\(\([0-9]\+\.\)\{3\}[0-9]\+\)\|[a-fA-F0-9:]\+\)' | awk '{ sub(/inet6? (addr:)? ?/, \"\"); print }'"
 
@@ -127,12 +160,14 @@ alias map="xargs -n1"
 
 # One of @janmoesen’s ProTip™s
 for method in GET HEAD POST PUT DELETE TRACE OPTIONS; do
-	alias "${method}"="lwp-request -m '${method}'"
+  alias "${method}"="lwp-request -m '${method}'"
 done
 
 # Stuff I never really use but cannot delete either because of http://xkcd.com/530/
-alias stfu="osascript -e 'set volume output muted true'"
-alias pumpitup="osascript -e 'set volume output volume 100'"
+[[ $OSTYPE == darwin* ]] && {
+  alias stfu="osascript -e 'set volume output muted true'"
+  alias pumpitup="osascript -e 'set volume output volume 100'"
+}
 
 # Kill all the tabs in Chrome to free up memory
 # [C] explained: http://www.commandlinefu.com/commands/view/402/exclude-grep-from-your-grepped-output-of-ps-alias-included-in-description
@@ -146,3 +181,75 @@ alias reload="exec ${SHELL} -l"
 
 # Print each PATH entry on a separate line
 alias path='echo -e ${PATH//:/\\n}'
+
+alias mrsort="gawk -v RS=\"\" '{ gsub(\"\n\", \"###\"); print }' .mrconfig | sort -f | gawk -v ORS=\"\n\n\" '{ gsub(\"###\", \"\n\"); print }' > .mrconfig.tmp && mv .mrconfig.tmp .mrconfig"
+
+alias update="${HOME}/w/nabla/env/linux/run-git-update.sh -gc ./"
+
+# Keep ~/Brewfile in sync on install/uninstall without rewriting it
+# (bundle add/remove only touch the given entries; "dump --force" would wipe OS blocks and comments)
+# Note: "status" is a read-only variable in zsh, hence "rc"
+brew() {
+  command brew "$@"
+  local rc=$?
+  local action="$1"
+
+  if (( rc == 0 )) && [[ "$action" == install || "$action" == uninstall ]]; then
+    shift
+    local arg name
+    local -a names
+    for arg in "$@"; do
+      [[ "$arg" == -* ]] || names+=("$arg")
+    done
+    for name in "${names[@]}"; do
+      if [[ "$action" == install ]]; then
+        # "brew install x" may resolve to a cask: detect the real type
+        local -a kind=()
+        command brew list --cask "$name" >/dev/null 2>&1 && kind=(--cask)
+        if command brew bundle add "${kind[@]}" --file="$HOME/Brewfile" "$name" >/dev/null 2>&1; then
+          echo "Brewfile mis à jour : ajout de ${kind[*]:+cask }$name"
+        else
+          echo "Brewfile : $name non ajouté (déjà présent ou erreur), vérifie ~/Brewfile" >&2
+        fi
+      else
+        # No type flag: removes the entry whatever its type (brew, cask...)
+        if command brew bundle remove --file="$HOME/Brewfile" "$name" >/dev/null 2>&1; then
+          echo "Brewfile mis à jour : retrait de $name"
+        fi
+      fi
+    done
+  fi
+
+  return $rc
+}
+
+
+# Portable aliases from ~/.bash_aliases (macOS + Ubuntu, bash + zsh)
+if command -v eza >/dev/null 2>&1; then
+  alias l='eza'
+  alias la='eza -a'
+  alias ll='eza -lahg'
+  alias lt='eza --tree --level=2'
+fi
+# cat with syntax highlighting (bat from mise; batcat on Ubuntu apt)
+if command -v bat >/dev/null 2>&1; then
+  alias cat='bat --paging=never'
+elif command -v batcat >/dev/null 2>&1; then
+  alias cat='batcat --paging=never'
+fi
+alias h='history'
+alias j='jobs -l'
+alias cls='clear'
+alias header='curl -I'
+alias headerc='curl -I --compressed'
+alias sha1='openssl sha1'
+alias ping='ping -c 5'
+# BSD ps (macOS) has no "f" (forest) flag
+alias psmem='ps aux | sort -nr -k 4'
+alias psmem10='ps aux | sort -nr -k 4 | head -10'
+alias pscpu='ps aux | sort -nr -k 3'
+alias pscpu10='ps aux | sort -nr -k 3 | head -10'
+command -v terraform >/dev/null 2>&1 && alias tf='terraform'
+
+# Install missing Brewfile entries without upgrading self-updating casks (Docker, Warp...)
+alias bbi='brew bundle install --no-upgrade --file=~/Brewfile'

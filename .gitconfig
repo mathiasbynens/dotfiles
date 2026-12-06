@@ -65,6 +65,7 @@
 
 	# Show the user email for the current repository.
 	whoami = config user.email
+	dd = diff --no-ext-diff
 
 [apply]
 
@@ -75,11 +76,15 @@
 
 	# Show most recently changed branches first.
 	sort = -committerdate
+	autosetuprebase = always
 
 [core]
 
+	autocrlf = input
+
 	# Use custom `.gitignore` and `.gitattributes`.
-	excludesfile = ~/.gitignore
+	excludesFile = ~/.config/git/ignore
+
 	attributesfile = ~/.gitattributes
 
 	# Treat spaces before tabs and all kinds of trailing whitespace as an error.
@@ -98,6 +103,27 @@
 	# Speed up commands involving untracked files such as `git status`.
 	# https://git-scm.com/docs/git-update-index#_untracked_cache
 	untrackedCache = true
+
+	editor = nano
+
+	# Fall back to less when delta is not installed (brew install git-delta)
+	pager = "command -v delta >/dev/null 2>&1 && exec delta --paging=always || exec less -FRX"
+
+[interactive]
+    diffFilter = "command -v delta >/dev/null 2>&1 && exec delta --color-only || exec cat"
+
+[delta]
+    navigate = true    # use n and N to move between diff sections
+
+    # delta detects terminal colors automatically; set one of these to disable auto-detection
+    # dark = true
+    # light = true
+
+	side-by-side = true
+	line-numbers = true
+
+[fetch]
+	prune = true
 
 [color]
 
@@ -133,21 +159,35 @@
 
 	# Detect copies as well as renames.
 	renames = copies
+	tool = meld
+	# git diff opens meld in a terminal, plain text when piped (see ~/bin/git-diff-meld)
+	# Text diff anyway: git diff --no-ext-diff
+	external = ~/bin/git-diff-meld
 
 [diff "bin"]
 
 	# Use `hexdump` to diff binary files.
 	textconv = hexdump -v -C
 
+[difftool]
+	prompt = false
+
+[difftool "meld"]
+	# No hardcoded path: meld is resolved from PATH (/usr/bin on Ubuntu, /opt/homebrew/bin on macOS)
+	cmd = meld \"$LOCAL\" \"$REMOTE\"
+
 [help]
 
 	# Automatically correct and execute mistyped commands.
-	autocorrect = 1
+	autocorrect = 8
 
 [merge]
 
 	# Include summaries of merged commits in newly created merge commit messages
 	log = true
+	tool = meld
+
+	# conflictStyle = zdiff3 # for delta
 
 [push]
 
@@ -155,29 +195,67 @@
 	default = simple
 	# Make `git push` push relevant annotated tags when pushing branches out.
 	followTags = true
+	# default = current
+	default = simple
+	autoSetupRemote = true
 
 # URL shorthands
 
+# Fetch over HTTPS (gh token, no YubiKey): only pushes go through SSH and the FIDO2 key.
+[url "https://github.com/"]
+  insteadOf = "git@github.com:"
+  insteadOf = "github.com:"
+  insteadOf = "gh:"
 [url "git@github.com:"]
-
-	insteadOf = "gh:"
-	pushInsteadOf = "github:"
-	pushInsteadOf = "git://github.com/"
-
-[url "git://github.com/"]
-
-	insteadOf = "github:"
-
+  pushInsteadOf = "git@github.com:"
+  pushInsteadOf = "github.com:"
+  pushInsteadOf = "gh:"
+  pushInsteadOf = "https://github.com/"
+  pushInsteadOf = "github:"
+  pushInsteadOf = "git://github.com/"
 [url "git@gist.github.com:"]
 
 	insteadOf = "gst:"
 	pushInsteadOf = "gist:"
 	pushInsteadOf = "git://gist.github.com/"
-
-[url "git://gist.github.com/"]
-
-	insteadOf = "gist:"
-
 [init]
 
-	defaultBranch = main
+	defaultBranch = master
+	templateDir = ~/.git-template
+
+[safe]
+	directory = /workspace/users/albandrieu30/follow/
+	directory = /workspace/users/albandrieu30/nabla-site-apache
+	directory = /workspace/users/albandrieu30/nabla-servers-bower-sample
+	directory = /workspace/users/albandrieu30/nabla-hooks
+	directory = /workspace/users/albandrieu30/fastapi-sample
+	directory = /media/www/nabla-site-apache
+	directory = /media/www/nabla-servers-bower-sample
+	directory = /var/www/nabla-site-apache
+
+[user]
+	email = alban.andrieu@free.fr
+	name = AlbanAndrieu
+	signingkey = F4C4B79A80826A5E5ADAD2C8B12DECD437E9E1C8
+[pull]
+	rebase = true
+[tag]
+	forceSignAnnotated = true
+[gpg "ssh"]
+	allowedSignersFile = ~/.ssh/allowed_signers
+
+# Work identity override (must stay after [user]). ~/.gitconfig-override exists
+# only on the work Mac, so the ~/w rule is inert on the personal Ubuntu.
+[includeIf "gitdir:~/w/"]
+	path = ~/.gitconfig-override
+[includeIf "hasconfig:remote.*.url:*@*.ghe.com:*/**"]
+	path = ~/.gitconfig-override
+[includeIf "hasconfig:remote.*.url:https://*.ghe.com/**"]
+	path = ~/.gitconfig-override
+
+[credential]
+	# Keychain on the work Mac, libsecret on Ubuntu (includeIf has no OS condition)
+	helper = "!f() { if [ \"$(uname)\" = Darwin ]; then git credential-osxkeychain \"$@\"; else git credential-libsecret \"$@\"; fi; }; f"
+[credential "https://github.com"]
+  helper =
+  helper = !gh auth git-credential
