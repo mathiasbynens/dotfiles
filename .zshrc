@@ -3,7 +3,7 @@
 export PATH=$HOME/bin:/usr/local/bin:$PATH
 
 # Path to your oh-my-zsh installation.
-export ZSH="/Users/m0730481/.oh-my-zsh"
+export ZSH="$HOME/.oh-my-zsh"
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time oh-my-zsh is loaded, in which case,
@@ -69,14 +69,14 @@ COMPLETION_WAITING_DOTS="true"
 # Custom plugins may be added to ~/.oh-my-zsh/custom/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(brew copyfile git lol macos pip pod python react-native sudo thefuck z)
+plugins=(brew copyfile git macos pip pod python react-native sudo thefuck)
 
 # Brew Completion
 if type brew &>/dev/null; then
 	FPATH=$(brew --prefix)/share/zsh/site-functions:$FPATH
 fi
 
-source $ZSH/oh-my-zsh.sh
+[ -r "$ZSH/oh-my-zsh.sh" ] && source "$ZSH/oh-my-zsh.sh"
 source ~/.zsh_profile
 # source ~/.path
 # source ~/.extra
@@ -116,4 +116,14 @@ alias theme="echo $RANDOM_THEME"
 
 fpath=(/usr/local/share/zsh-completions $fpath)
 
-eval "$(starship init zsh)"
+command -v starship > /dev/null && eval "$(starship init zsh)"
+
+# `z` to jump to directories, fzf key bindings, and tool version managers.
+# mise comes after fnm, so it wins if both manage Node.
+command -v zoxide > /dev/null && eval "$(zoxide init zsh)"
+command -v fzf > /dev/null && source <(fzf --zsh)
+command -v fnm > /dev/null && eval "$(fnm env --use-on-cd --shell zsh)"
+command -v mise > /dev/null && eval "$(mise activate zsh)"
+
+# Tools installed per user (this line was added by T3 Code)
+export PATH="$PATH:$HOME/.local/bin"

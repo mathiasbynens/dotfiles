@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 
-cd "$(dirname "${BASH_SOURCE}")";
+# This script is sourced, so it has to work in both Bash and zsh.
+# zsh does not set `BASH_SOURCE`, but `$0` holds the script path when sourcing.
+cd "$(dirname "${BASH_SOURCE:-$0}")";
 
 git pull origin main;
 
@@ -10,6 +12,7 @@ function doIt() {
 		--exclude ".osx" \
 		--exclude "bootstrap.sh" \
 		--exclude "README.md" \
+		--exclude "MACOS.md" \
 		--exclude "LICENSE-MIT.txt" \
 		-avh --no-perms . ~;
 	if [ -n "$ZSH_VERSION" ]; then
@@ -21,11 +24,11 @@ function doIt() {
   	fi
 }
 
-if [ "$1" == "--force" -o "$1" == "-f" ]; then
+if [ "$1" = "--force" ] || [ "$1" = "-f" ]; then
 	doIt;
 else
-	read -p "This may overwrite existing files in your home directory. Are you sure? (y/n) " -n 1;
-	echo "";
+	printf "This may overwrite existing files in your home directory. Are you sure? (y/n) ";
+	read -r REPLY;
 	if [[ $REPLY =~ ^[Yy]$ ]]; then
 		doIt;
 	fi;
