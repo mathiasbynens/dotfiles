@@ -5,8 +5,8 @@
 # The session value is never printed. BITWARDENCLI_APPDATA_DIR is stored with it.
 #
 # Usage:
-#   bw-session unlock [--force] # reuse a valid session, else prompt and store
-#   bw-session save            # in the unlocked shell: store $BW_SESSION if valid
+#   bw-session unlock          # prompt for the master password, unlock and store
+#   bw-session save            # in the unlocked shell: store $BW_SESSION
 #   bw-session store           # store the session read on stdin (used by bw-unlock*)
 #   bw-session run CMD [ARGS]  # run CMD with BW_SESSION (env first, then the file)
 #   bw-session check           # exit 0 when a usable unlocked session exists
@@ -19,14 +19,6 @@ file="${dir}/bw-session"
 appdata_file="${file}.appdata"
 
 die() { printf 'bw-session : %s\n' "$*" >&2; exit 1; }
-hint="aucune session déverrouillée : lance 'bw-unlock' (pass/GPG) ou 'bw-session unlock'"
-
-# Every `bw unlock` issues a new key and voids the sessions of other shells:
-# target the data dir the stored session belongs to.
-if [[ -z "${BITWARDENCLI_APPDATA_DIR:-}" && -s "${appdata_file}" && ! -L "${appdata_file}" ]]; then
-  BITWARDENCLI_APPDATA_DIR="$(<"${appdata_file}")"
-  export BITWARDENCLI_APPDATA_DIR
-fi
 
 write_session() {
   local value="$1"
@@ -52,31 +44,20 @@ load_session() {
 }
 
 case "${1:-}" in
-  save)
-    # Check before writing: a stale $BW_SESSION must not replace a valid stored one.
-    [[ -n "${BW_SESSION:-}" ]] || die "BW_SESSION vide dans ce shell : ${hint}"
-    BW_SESSION="${BW_SESSION}" bw unlock --check >/dev/null 2>&1 ||
-      die "BW_SESSION de ce shell périmé, session enregistrée inchangée : ${hint}"
-    write_session "${BW_SESSION}"
-    echo "session enregistrée dans ${file}"
-    ;;
+  save) write_session "${BW_SESSION:-}"; bw-session check && echo "session enregistrée dans ${file}" ;;
   store) write_session "$(cat)" ;;
   unlock)
-    if [[ "${2:-}" != --force ]] && load_session; then
-      echo "coffre déjà déverrouillé : session existante réutilisée (--force pour en créer une)"
-      exit 0
-    fi
     # `bw unlock` only prints an export line; --raw returns the session to store.
     session="$(bw unlock --raw)" || die "déverrouillage refusé"
     write_session "${session}"
     BW_SESSION="${session}" bw unlock --check >/dev/null 2>&1 || die "session enregistrée mais inutilisable"
     echo "coffre déverrouillé, session enregistrée dans ${file} (valeur non affichée)"
     ;;
-  check) load_session || die "${hint}" ;;
+  check) load_session || die "aucune session déverrouillée : dans ton shell principal, lance 'bw-session save'" ;;
   run)
     shift
     [[ $# -gt 0 ]] || die "usage : bw-session run CMD [ARGS]"
-    load_session || die "${hint}"
+    load_session || die "aucune session déverrouillée : dans ton shell principal, lance 'bw-session save'"
     exec "$@"
     ;;
   clear) rm -f "${file}" "${appdata_file}" ;;

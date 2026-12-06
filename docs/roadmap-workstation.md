@@ -11,6 +11,7 @@
 | P1 | Décrire un bootstrap utilisateur post-réinstallation, offline-first | Rejeu idempotent sur un `HOME` temporaire, sans écrasement | À faire |
 | P2 | Séparer les fichiers sensibles des dotfiles suivis | Tests d'ignore et absence de credentials dans Git | À faire |
 | P2 | Ajouter des preuves locales de démarrage et de latence du prompt | Sans scan complet de `$HOME`, sans CI payante | À faire |
+| P1 | PT-01 — intégrer pass-triage dans le bootstrap utilisateur et les consignes globales | [moteur principal](https://github.com/AlbanAndrieu/nabla-openclaw/blob/master/scripts/coder/devbox-pass-triage.py) ; [contrat d'extensions et déploiement](https://github.com/AlbanAndrieu/nabla-openclaw/pull/57) ; un seul binaire utilisateur épinglé, profils Claude/Codex et extension uniquement pour contrats spécifiques aux dotfiles si nécessaire. Parité des hooks et tests de refus, recette en clone isolé et HOME temporaire, jamais dans le HOME actif | **NOT_RUN** : PR #12 prépare le routage, installation réelle et interface plugin à réceptionner [décision factory SF-04/SF-05](https://github.com/AlbanAndrieu/nabla-openclaw/pull/58) : le bootstrap utilisateur équipe seulement l’opérateur (port-forward localhost via identité Kubernetes autorisée) ; jamais de worker exécuté dans le HOME personnel, aucun Job, trousseau, token ou kubeconfig partagé avec la factory. Aucun nouveau cron. |
 
 **Hors périmètre :** gestion PAM, Secure Boot, règles Docker/nftables, DNS de l'OS, sauvegardes Restic, transactions de cartes YubiKey.
 
