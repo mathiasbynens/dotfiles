@@ -8,4 +8,7 @@ import json, sys
 print(next(f["value"] for f in json.load(sys.stdin)["fields"] if f["name"] == "LITELLM_OPENCODE_API_KEY"))')"
 export LITELLM_OPENCODE_API_KEY
 unset BW_SESSION
-exec opencode "$@"
+# `opencode run` waits on a non-TTY stdin left open (agents, scripts): close it.
+# The TUI keeps the terminal. shortcut: piping a prompt through this wrapper is not supported.
+if [[ -t 0 ]]; then exec opencode "$@"; fi
+exec opencode "$@" </dev/null
