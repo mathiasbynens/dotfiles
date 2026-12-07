@@ -2,7 +2,7 @@
 export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/opt/helm@2/bin:/usr/local/opt/coreutils/libexec/gnubin:$PATH"
 
 # alias brew-dump='brew bundle dump --describe'
-alias brew-dump='brew bundle dump --describe'
+alias brew-dump="brew bundle dump -v -no-mas -file=Brewfile.$(hostname)"
 
 source "$(brew --prefix)/share/google-cloud-sdk/path.zsh.inc"
 source "$(brew --prefix)/share/google-cloud-sdk/completion.zsh.inc"
