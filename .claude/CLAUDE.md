@@ -19,7 +19,17 @@ Communiquer en **français**, avec le niveau d'expertise DevSecOps/sécurité d'
 - Respecter `.editorconfig` (par défaut 2 espaces, Makefile excepté) ; commenter le pourquoi, sans verbosité inutile.
 - Indexer uniquement **ses propres fichiers explicitement** (`git add <fichier>`), jamais `git add -A`, `git add .` ni `git commit -a`. Ne pas mélanger les modifications de l'utilisateur ; demander arbitrage si un fichier mélange les deux.
 - Travailler sur une branche de fonctionnalité, tester avant publication, conserver la PR Draft tant que les contrôles requis manquent ; ne jamais fusionner sans autorisation.
-- **Vaultwarden** : toute étape `bw`/secret passe par `bw-session run` (skill [vaultwarden-session](../.agents/skills/vaultwarden-session/SKILL.md)) ; demander `bw-session save` une seule fois si `bw-session check` échoue, ne jamais déverrouiller soi-même.
+- **Vaultwarden** : toute étape `bw`/secret passe par `bw-session run` (skill [vaultwarden-session](../.agents/skills/vaultwarden-session/SKILL.md)). Si `bw-session check` échoue et que la YubiKey est branchée, déverrouiller via `bw-unlock` (pass/GPG sur la YubiKey) puis `bw-session store`, sans demander ; ne jamais saisir ni afficher le mot de passe maître.
+
+## Autonomie tant que la YubiKey est branchée (décision du 06/12/2026)
+
+Sur la workstation, quand la YubiKey est connectée (`ykman list` ou `gpg --card-status` la voit), agir sans demander confirmation :
+
+- **Git** : pousser les branches de travail et de PR après L2/L3 verts, puis rendre compte du SHA. Le push SSH passe par le terminal du propriétaire (hook `guard-yubikey-push.sh`).
+- **TrueNAS** : SSH (`ssh truenas`, ControlMaster `ssht`) pour lectures, `check` puis `apply` des scripts versionnés, redémarrages et applies de configuration déjà mergée (skill `truenas-ops`).
+- **Vaultwarden** : lire et matérialiser les secrets via `bw-session run`, déverrouiller via `bw-unlock`.
+
+Si la YubiKey est absente ou qu'une opération attend le PIN/la touche sans réponse, ne pas insister : marquer l'étape `NOT_RUN`, continuer le reste et la noter pour le bilan. Restent toujours au propriétaire : merge, force-push sans lease, push sur `master`/`main`, rotation de secret, nouvelle exposition WAN, suppression de données.
 - Ne jamais contourner hooks, quality gates, SAST/SCA/DAST ou scan secrets. Ne pas afficher `.env`, `env`/`printenv`, tokens, PIN ou clés ; vérifier uniquement la présence sans afficher la valeur. Pas de commande destructive/secret enchaînée dans un heredoc opaque.
 - Distinguer `CODED`, `TESTED`, `DEPLOYED`, `ACCEPTED`, `NOT_RUN` ; signifier les preuves absentes et le SHA visé.
 - **Fichiers de travail sur la workstation Linux** : `/tmp` (scratchpad, clones temporaires) est un tmpfs effacé au reboot. Ce qui doit survivre — journaux de gate et de tests, corps de PR, messages de commit, scripts de push lancés dans le terminal du propriétaire, diagnostics en lecture seule — va dans `~/w/<dépôt>-ops/`, hors git (`~/w/nabla-ops/` pour les dépôts Nabla). Jamais de plan OpenTofu sauvegardé ni de secret en clair : supprimer le plan après l'apply. Un script qui modifie l'infra ou des secrets est commité dans son dépôt avant d'être exécuté.
