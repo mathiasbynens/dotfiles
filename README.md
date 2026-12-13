@@ -131,3 +131,7 @@ Suggestions/improvements
 * [Kevin Suttle](http://kevinsuttle.com/) and his [dotfiles repository](https://github.com/kevinSuttle/dotfiles) and [macOS-Defaults project](https://github.com/kevinSuttle/macOS-Defaults), which aims to provide better documentation for [`~/.macos`](https://mths.be/macos)
 * [Haralan Dobrev](https://hkdobrev.com/)
 * Anyone who [contributed a patch](https://github.com/mathiasbynens/dotfiles/contributors) or [made a helpful suggestion](https://github.com/mathiasbynens/dotfiles/issues)
+
+## Contribution et CI
+
+Les PR Draft et Ready conservent le contrôle Pre-commit. Ne pas utiliser de directive globale de skip CI dans les commits de travail ou de synchronisation. Voir [politique des agents](docs/agent-global-modes.md#ci-de-publication--contrôles-non-contournables).
