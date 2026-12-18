@@ -4,10 +4,16 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+
+# Git hooks export GIT_DIR/GIT_INDEX_FILE/...: without this, fixture commands
+# would hit the repository being committed instead of the throwaway repos.
+for _var in [k for k in os.environ if k.startswith("GIT_")]:
+    del os.environ[_var]
 
 MODULE_PATH = Path(__file__).with_name("check-home-policy.py")
 spec = importlib.util.spec_from_file_location("check_home_policy", MODULE_PATH)
@@ -27,7 +33,9 @@ class HomePolicyTests(unittest.TestCase):
         path = self.root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
-        subprocess.run(["git", "-C", str(self.root), "add", "--", rel], check=True)
+        # -f: fixtures simulate already-tracked files; the owner's global
+        # excludesFile (e.g. .env.*) must not change the test outcome.
+        subprocess.run(["git", "-C", str(self.root), "add", "-f", "--", rel], check=True)
 
     def assert_block(self, code: str):
         result = policy.audit(self.root)

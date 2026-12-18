@@ -1,3 +1,7 @@
+# The following lines were added by Docker Desktop to add commands to your PATH.
+export PATH="$PATH:$HOME/.docker/bin"
+# End of Docker Desktop section.
+
 # Docker Desktop CLI tools (absent when Docker Desktop is not installed)
 [ -d "$HOME/.docker/bin" ] && export PATH="$PATH:$HOME/.docker/bin"
 

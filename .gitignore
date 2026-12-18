@@ -291,7 +291,7 @@ General-20240426.dbp
 env/scripts/jenkins/*.nse
 env/scripts/jenkins/tls.lua
 
-# scripts/
+!/scripts/
 
 *.csv
 *.ipynb_checkpoints

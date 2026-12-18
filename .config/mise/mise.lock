@@ -53,7 +53,7 @@ provenance = "github-attestations"
 version = "2.91.0"
 backend = "pypi:azure-cli"
 specifiers = ["2.91.0"]
-uv = { path = "locks/azure-cli/2.91.0~40841de4", digest = "sha256:3e9225dd0c2a219b607b53c968b5bba871245dbe7e6996c2c205aea227fed9c2" }
+uv = { path = "locks/azure-cli/2.91.0~40841de4", digest = "sha256:324f3e06d79a2ab2a34c94c05ddbcc2b006cedd8e4bbe672e1e49efcefb7c2b5" }
 
 [tools.azure-cli.options]
 dependency_prereleases = "allow"
@@ -270,6 +270,12 @@ url_api = "https://api.github.com/repos/direnv/direnv/releases/assets/627455431"
 checksum = "sha256:91ad9ce96e156065ba2c751a7392ee748fa8e49b063e14d7203df6e957c212f9"
 url = "https://github.com/direnv/direnv/releases/download/v2.38.2/direnv.darwin-amd64"
 url_api = "https://api.github.com/repos/direnv/direnv/releases/assets/627455432"
+
+[tools.direnv."platforms.windows-x64"]
+checksum = "sha256:62a6a16a3473b8e03c2cdc4e2099655bd4284f6da92122b96d78cdce724d4064"
+checksum_source = "mise-versions"
+url = "https://github.com/direnv/direnv/releases/download/v2.38.2/direnv.windows-amd64.exe"
+url_api = "https://api.github.com/repos/direnv/direnv/releases/assets/627455613"
 
 [[tools.dive]]
 version = "0.13.1"
@@ -1141,7 +1147,7 @@ specifiers = ["3.34.0"]
 version = "1.38.0"
 backend = "pipx:yamllint"
 specifiers = ["latest"]
-uv = { path = "locks/pipx-yamllint/1.38.0", digest = "sha256:121caf1641b4f806800ab7ca8d9a9ed92b6d15631ba0ed299e9e2a17e1895a04" }
+uv = { path = "locks/pipx-yamllint/1.38.0", digest = "sha256:7fbcd37397eaf659a435531fb4fd04dd19179365c3a1f9a8b1bd123e0495325b" }
 
 [[tools.popeye]]
 version = "0.22.1"
