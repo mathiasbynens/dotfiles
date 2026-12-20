@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# git-agent-push — `git push` pour les agents, sans jamais attendre la YubiKey.
+#
+# Les poussées passent normalement en SSH avec la clé ED25519-SK (url.git@github.com:.pushInsteadOf) :
+# sans connexion maître ouverte, ssh-askpass demande PIN + touche et la commande de l'agent reste
+# bloquée. Ce wrapper :
+#   - réutilise SSH quand une connexion maître vers github.com est déjà ouverte (clé matérielle) ;
+#   - sinon pousse en HTTPS avec le jeton du keyring `gh` (mêmes droits que `gh pr`/`gh api`),
+#     sans invite (GIT_TERMINAL_PROMPT=0) : échec rapide plutôt qu'attente.
+# Les arguments sont ceux de `git push` (remote, refspec, --force-with-lease=…, -u).
+# Décision du propriétaire du 17/12/2026 : plus aucune demande de poussée dans ses sessions.
+set -euo pipefail
+
+if ssh -o BatchMode=yes -O check "${GITHUB_SSH_CONTROL_HOST:-git@github.com}" >/dev/null 2>&1; then
+  exec git push "$@"
+fi
+
+# Premier argument non-option = remote (défaut : origin), comme git push.
+remote=origin
+for arg in "$@"; do
+  [[ $arg == -* ]] && continue
+  remote=$arg
+  break
+done
+git remote get-url "$remote" >/dev/null 2>&1 || { echo "git-agent-push: remote inconnu : $remote" >&2; exit 2; }
+
+url=$(git remote get-url "$remote")
+# owner/repo depuis toutes les formes GitHub (https, git@, alias gh:/github:).
+path=$(sed -E 's#^(https://github\.com/|git@github\.com:|ssh://git@github\.com/|github\.com:|gh:|github:)##; s#\.git$##' <<<"$url")
+[[ $path =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || { echo "git-agent-push: remote non GitHub : $remote" >&2; exit 2; }
+
+login=$(gh api user --jq .login)
+# L'utilisateur dans l'URL évite le préfixe https://github.com/ réécrit en SSH par pushInsteadOf.
+https_url="https://${login}@github.com/${path}.git"
+
+GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/false SSH_ASKPASS=/bin/false exec git \
+  -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+  -c "remote.${remote}.pushurl=${https_url}" \
+  push "$@"
